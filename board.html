@@ -29,6 +29,15 @@
     .hit { position: absolute; border: 0; background: transparent; cursor: pointer; border-radius: 3px; }
     .hit:hover, .hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; background: rgba(96,165,250,.08); }
 
+    /* resize corner of a photo window: drag it (or use the arrow keys) */
+    .hit.grip, .hit.grip:hover, .hit.grip:focus-visible {
+      z-index: 1; min-width: 16px; min-height: 16px; cursor: nwse-resize; touch-action: none; border-radius: 0;
+      background: linear-gradient(135deg, transparent 50%, rgba(236,236,238,.85) 50%);
+    }
+    .hit.grip { opacity: 0; }
+    .stage:hover .grip, .grip:focus-visible { opacity: 1; }
+    @media (hover: none) { .hit.grip { opacity: 1; } }
+
     .pop {
       position: fixed; z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
       box-shadow: 0 8px 30px rgba(0,0,0,.6); padding: 10px; max-width: calc(100vw - 16px);
@@ -53,7 +62,8 @@
     .note { color: var(--dim); font-size: 12px; margin-left: 10px; }
     .note.warn { color: var(--warn); }
 
-    .coolors { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; display: grid; gap: 6px; }
+    .section, .coolors { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; display: grid; gap: 6px; }
+    .section .note { margin: 0; }
     .coolors a { color: var(--accent); }
     .coolors form { display: flex; gap: 6px; }
     .coolors input { flex: 1; min-width: 0; }
@@ -142,7 +152,7 @@
 
   /* click targets, rebuilt by every preview draw */
   let hits = [];
-  const hit = (id, label, r, fn) => hits.push({ id, label, r, fn });
+  const hit = (id, label, r, fn, wire) => hits.push({ id, label, r, fn, wire });
 
   function el(tag, props) {
     return Object.assign(document.createElement(tag), props);
@@ -198,30 +208,6 @@
     return lines;
   }
 
-  /* mosaic: split the rectangle recursively in proportion to photo weights,
-     so any number of photos fills the area with no holes */
-  function mosaic(items, r, gap, out = []) {
-    if (!items.length) return out;
-    if (items.length === 1) { out.push({ item: items[0], r }); return out; }
-    const total = items.reduce((s, i) => s + i.weight, 0);
-    let cut = 1, sum = items[0].weight;
-    while (cut < items.length - 1 &&
-           Math.abs(sum + items[cut].weight - total / 2) <= Math.abs(sum - total / 2)) {
-      sum += items[cut++].weight;
-    }
-    const f = sum / total;
-    if (r.w > r.h) {
-      const w = (r.w - gap) * f;
-      mosaic(items.slice(0, cut), { x: r.x, y: r.y, w, h: r.h }, gap, out);
-      mosaic(items.slice(cut), { x: r.x + w + gap, y: r.y, w: r.w - gap - w, h: r.h }, gap, out);
-    } else {
-      const h = (r.h - gap) * f;
-      mosaic(items.slice(0, cut), { x: r.x, y: r.y, w: r.w, h }, gap, out);
-      mosaic(items.slice(cut), { x: r.x, y: r.y + h + gap, w: r.w, h: r.h - gap - h }, gap, out);
-    }
-    return out;
-  }
-
   /* "Key words:" label with the words wrapping beside it (up to 3 lines) */
   function keywords(id, hint, words, x, y, width, size, exporting, onEdit) {
     text('Key words:', x, y, size, 600);
@@ -233,41 +219,120 @@
     hit(id, hint, { x: x - 8, y: y - 28, w: width + 16, h: step * 2 + 40 }, onEdit);
   }
 
-  /* mood layout: square tiles that always close into one framed rectangle.
-     Four big tiles (2×2), then full rows of small ones; slots without a photo
-     stay as empty tiles. */
-  const BIG = 4, MIN_SMALL = 100, PAD = 10;
+  /* photo windows on a column grid, closed into one framed rectangle. Every
+     photo has its own size (1 to all columns). The first `big` photos start at
+     `bigSpan` columns, the rest at `restSpan`. Mood windows are square; the
+     narrow design columns `stretch` to use their whole width and height. */
+  const LAYOUT = {
+    mood:  { cols: 6, minRows: 7, big: 4, bigSpan: 3, restSpan: 2, gap: 10 },
+    chars: { cols: 4, minRows: 8, big: 2, bigSpan: 4, restSpan: 2, gap: 8, stretch: true },
+    props: { cols: 4, minRows: 8, big: 2, bigSpan: 4, restSpan: 2, gap: 8, stretch: true }
+  };
+  const PAD = 8;
+  const spanOf = (key, item, i) => item.span || (i < LAYOUT[key].big ? LAYOUT[key].bigSpan : LAYOUT[key].restSpan);
 
-  function squares(count, area, gap) {
-    const r = { x: area.x + PAD, y: area.y + PAD, w: area.w - PAD * 2, h: area.h - PAD * 2 };
-    const small = Math.max(1, count - BIG);               // at least one small row
-    /* pick the small-column count: widest block whose small tiles stay readable,
-       or, with very many photos, simply the largest small tiles */
-    let best = { score: -1 };
-    for (let cols = 5; cols <= 12; cols++) {
-      const rows = Math.ceil(small / cols);
-      /* height = width + rows × (side + gap) */
-      const width = Math.min(r.w, (r.h - rows * gap / cols) / (1 + rows / cols));
-      const side = (width - gap * (cols - 1)) / cols;
-      const score = side >= MIN_SMALL ? 1000 + width : side;
-      if (score > best.score) best = { width, cols, rows, side, score };
+  function packTiles(key, items, area) {
+    const { cols, minRows, big, bigSpan, gap, stretch } = LAYOUT[key];
+    const grid = [];                                   // grid[row][col] = taken
+    const free = (row, col, n) => {
+      if (col + n > cols) return false;
+      for (let y = row; y < row + n; y++)
+        for (let x = col; x < col + n; x++) if (grid[y] && grid[y][x]) return false;
+      return true;
+    };
+    const take = (row, col, n) => {
+      for (let y = row; y < row + n; y++) {
+        grid[y] = grid[y] || [];
+        for (let x = col; x < col + n; x++) grid[y][x] = true;
+      }
+      return { row, col, n };
+    };
+    /* each window goes into the first place, top to bottom, where it fits */
+    const place = n => {
+      for (let row = 0; ; row++)
+        for (let col = 0; col < cols; col++) if (free(row, col, n)) return take(row, col, n);
+    };
+
+    const spots = items.map((item, i) => place(spanOf(key, item, i)));
+    const blanks = [];
+    for (let i = items.length; i < big; i++) blanks.push(place(bigSpan));
+    /* fill every hole so the outline stays a rectangle */
+    const rows = Math.max(grid.length, minRows);
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        if (row + 2 <= rows && free(row, col, 2)) blanks.push(take(row, col, 2));
+        else if (free(row, col, 1)) blanks.push(take(row, col, 1));
+      }
     }
-    const { width, cols, rows, side } = best;
-    const left = r.x + (r.w - width) / 2, big = (width - gap) / 2, cells = [];
-    for (let i = 0; i < BIG; i++) {
-      cells.push({ x: left + (i % 2) * (big + gap), y: r.y + Math.floor(i / 2) * (big + gap), w: big, h: big });
-    }
-    for (let i = 0; i < rows * cols; i++) {
-      cells.push({
-        x: left + (i % cols) * (side + gap),
-        y: r.y + width + gap + Math.floor(i / cols) * (side + gap), w: side, h: side
-      });
-    }
-    const height = width + rows * (side + gap);
-    return { cells, frame: { x: left - PAD, y: area.y, w: width + PAD * 2, h: height + PAD * 2 } };
+
+    const w = area.w - PAD * 2, h = area.h - PAD * 2;
+    let cw = (w - gap * (cols - 1)) / cols, ch = (h - gap * (rows - 1)) / rows;
+    if (!stretch) cw = ch = Math.min(cw, ch);
+    const width = cw * cols + gap * (cols - 1);
+    const left = area.x + PAD + (w - width) / 2, top = area.y + PAD;
+    const rect = ({ row, col, n }) => ({
+      x: left + col * (cw + gap), y: top + row * (ch + gap),
+      w: n * cw + (n - 1) * gap, h: n * ch + (n - 1) * gap
+    });
+    return {
+      cells: spots.map(rect), blanks: blanks.map(rect), step: (cw + ch) / 2 + gap,
+      frame: { x: left - PAD, y: area.y, w: width + PAD * 2, h: rows * (ch + gap) - gap + PAD * 2 }
+    };
   }
 
-  /* design art is never cropped */
+  function resize(key, item, i, n) {
+    n = Math.max(1, Math.min(LAYOUT[key].cols, n));
+    if (n === spanOf(key, item, i)) return;
+    item.span = n;
+    draw();
+  }
+
+  function wireGrip(button, key, item, i, step) {
+    button.onclick = null;
+    button.onkeydown = e => {
+      const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (by) { e.preventDefault(); resize(key, item, i, spanOf(key, item, i) + by); }
+    };
+    button.onpointerdown = e => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      button.setPointerCapture(e.pointerId);
+      /* measured once, so the repacking during the drag cannot feed back */
+      const from = { x: e.clientX, y: e.clientY, n: spanOf(key, item, i), step };
+      const scale = W / canvas.getBoundingClientRect().width;
+      button.onpointermove = m => {
+        const moved = (m.clientX - from.x + m.clientY - from.y) / 2 * scale;
+        resize(key, item, i, from.n + Math.round(moved / from.step));
+      };
+      button.onlostpointercapture = () => { button.onpointermove = null; draw(); };
+    };
+  }
+
+  function drawWindows(key, exporting) {
+    const list = state[key];
+    const { cells, blanks, frame, step } = packTiles(key, list, AREA[key]);
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(frame.x, frame.y, frame.w, frame.h);
+    const tile = r => { ctx.fillStyle = TILE; ctx.fillRect(r.x, r.y, r.w, r.h); };
+    list.forEach((item, i) => {
+      const r = cells[i];
+      tile(r);
+      contain(item.img, r);
+      hit(key + i, 'Edit photo ' + item.name, r, e => editImage(key, item, e));
+      const size = Math.min(30, r.w / 2, r.h / 2);
+      hit(key + '-grip' + i, 'Resize photo ' + item.name,
+        { x: r.x + r.w - size, y: r.y + r.h - size, w: size, h: size }, null,
+        button => wireGrip(button, key, item, i, step));
+    });
+    blanks.forEach((r, i) => {
+      tile(r);
+      if (!exporting) text('+', r.x + r.w / 2, r.y + r.h / 2 + 10, 30, 400, DIM, 'center');
+      hit(key + '-blank' + i, 'Add photos', r, e => addMenu(key, e));
+    });
+  }
+
+  /* photos are never cropped */
   function contain(img, r) {
     const s = Math.min(r.w / img.width, r.h / img.height);
     const w = img.width * s, h = img.height * s;
@@ -328,25 +393,13 @@
   }
 
   function drawDesign(key, heading, exporting) {
-    const r = AREA[key], list = state[key];
-    hit(key + '-add', 'Add images: ' + heading, { x: r.x, y: 440, w: r.w, h: 46 }, () => pick(key));
+    const r = AREA[key];
+    hit(key + '-add', 'Add images: ' + heading, { x: r.x, y: 440, w: r.w, h: 46 }, e => addMenu(key, e));
     text(heading, r.x, 468, 24, 600);
     line(r.x, 482, r.x + r.w, 482, INK, 1.5);
     keywords(key + '-words', 'Edit key words: ' + heading, state.designWords[key], r.x, 516, r.w, 18, exporting,
       e => editText(e, heading + ' key words', state.designWords[key], v => { state.designWords[key] = v; }));
-    const area = { x: r.x, y: r.y, w: r.w, h: r.h };
-    /* always reserve at least two slots ("2+") */
-    const slots = list.slice();
-    while (slots.length < 2) slots.push({ weight: 1 });
-    mosaic(slots, area, 12).forEach(({ item, r: cell }, i) => {
-      if (item.img) {
-        contain(item.img, cell);
-        hit(key + i, 'Edit image ' + item.name, cell, e => editImage(key, item, e));
-      } else {
-        if (!exporting) empty(cell, '+ image');
-        hit(key + i, 'Add images: ' + heading, cell, () => pick(key));
-      }
-    });
+    drawWindows(key, exporting);
   }
 
   function draw(exporting) {
@@ -362,22 +415,7 @@
     keywords('keywords', 'Edit key words', state.keywords, 48, 156, 712, 22, exporting,
       e => editText(e, 'Key words', state.keywords, v => { state.keywords = v; }));
 
-    const { cells, frame } = squares(state.mood.length, AREA.mood, 10);
-    ctx.strokeStyle = LINE;
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(frame.x, frame.y, frame.w, frame.h);
-    cells.forEach((r, i) => {
-      const item = state.mood[i];
-      ctx.fillStyle = TILE;
-      ctx.fillRect(r.x, r.y, r.w, r.h);
-      if (item) {
-        contain(item.img, r);
-        hit('mood' + i, 'Edit photo ' + item.name, r, e => editImage('mood', item, e));
-      } else {
-        if (!exporting) text('+', r.x + r.w / 2, r.y + r.h / 2 + 10, 30, 400, DIM, 'center');
-        hit('mood' + i, 'Add photos', r, addMood);
-      }
-    });
+    drawWindows('mood', exporting);
 
     drawPalette(exporting);
     line(840, 424, W - 48, 424);
@@ -395,7 +433,7 @@
       let b = old.get(h.id);
       if (b) old.delete(h.id);
       else {
-        b = el('button', { type: 'button', className: 'hit' });
+        b = el('button', { type: 'button', className: h.wire ? 'hit grip' : 'hit' });
         b.dataset.id = h.id;
         box.append(b);
       }
@@ -406,6 +444,8 @@
         width: h.r.w / W * 100 + '%', height: h.r.h / H * 100 + '%'
       });
       b.onclick = h.fn;
+      /* never rewire a grip in the middle of its own drag */
+      if (h.wire && !b.onpointermove) h.wire(b);
     }
     old.forEach(b => b.remove());
   }
@@ -421,7 +461,7 @@
       try {
         await img.decode();
         if (!img.width || !img.height) throw new Error('no intrinsic size');
-        added.push({ img, url, name: file.name, weight: 1 });
+        added.push({ img, url, name: file.name });
       } catch (e) {
         URL.revokeObjectURL(url);
         failed.push(file.name);
@@ -429,6 +469,7 @@
     }
     const list = state[key], at = list.indexOf(replace);
     if (at >= 0 && added.length) {
+      added[0].span = replace.span;
       URL.revokeObjectURL(replace.url);
       list.splice(at, 1, ...added);
     } else {
@@ -506,25 +547,21 @@
       return b;
     };
     const done = () => { draw(); closePop(); };
-    if (key === 'mood') {
-      btn('From Pinterest', openPinterest);
-      btn('Upload', () => pick(key));
-    } else {
-      btn('Add images', () => pick(key));
-    }
+    btn('From Pinterest', () => openPinterest(key));
+    btn('Upload', () => pick(key));
     btn('Replace', () => pick(key, item));
-    if (key === 'mood') {
-      btn('Make biggest', () => { list.unshift(...list.splice(i, 1)); done(); }).disabled = i === 0;
-    }
+    const n = spanOf(key, item, i);
+    btn('Bigger', () => { item.span = n + 1; done(); }).disabled = n >= LAYOUT[key].cols;
+    btn('Smaller', () => { item.span = n - 1; done(); }).disabled = n <= 1;
     btn('Move earlier', () => { list.splice(i - 1, 0, ...list.splice(i, 1)); done(); }).disabled = i === 0;
     btn('Remove', () => { URL.revokeObjectURL(item.url); list.splice(i, 1); done(); });
     openPop(e, item.name, menu);
   }
 
-  function addMood(e) {
+  function addMenu(key, e) {
     const menu = el('div', { className: 'menu' });
-    const pinterest = el('button', { type: 'button', textContent: 'From Pinterest', onclick: openPinterest });
-    const upload = el('button', { type: 'button', textContent: 'Upload', onclick: () => pick('mood') });
+    const pinterest = el('button', { type: 'button', textContent: 'From Pinterest', onclick: () => openPinterest(key) });
+    const upload = el('button', { type: 'button', textContent: 'Upload', onclick: () => pick(key) });
     menu.append(pinterest, upload);
     openPop(e, 'Add photos', menu);
   }
@@ -538,6 +575,7 @@
   const dialog = $('pinterest');
   const chosen = new Set();
   let request = 0;
+  let target = 'mood';                                   // list the chosen pins go to
 
   /* "name", "@name", a profile link or a board link → ['name'] / ['name','board'] */
   function pinPath(value) {
@@ -554,8 +592,9 @@
     $('pin-add').textContent = chosen.size ? 'Add selected (' + chosen.size + ')' : 'Add selected';
   }
 
-  function openPinterest() {
+  function openPinterest(key) {
     closePop();
+    target = key;
     chosen.clear(); updateChosen();
     $('pins').textContent = '';
     $('pin-status').textContent = 'Shows your latest 50 public pins.';
@@ -621,7 +660,7 @@
       img.crossOrigin = 'anonymous';
       img.referrerPolicy = 'no-referrer';
       img.src = url;
-      try { await img.decode(); return { img, url, name, weight: 1 }; } catch (e) { /* try the next size */ }
+      try { await img.decode(); return { img, url, name }; } catch (e) { /* try the next size */ }
     }
     return null;
   }
@@ -637,7 +676,7 @@
     const loaded = await Promise.all(Array.from(chosen, loadPin));
     if (mine !== request) return;
     const ok = loaded.filter(Boolean);
-    state.mood.push(...ok);
+    state[target].push(...ok);
     draw();
     dialog.close();
     if (ok.length < loaded.length) alert((loaded.length - ok.length) + ' pin(s) could not be loaded.');
@@ -692,8 +731,92 @@
       state.colors.push({ hex: '#bbbbbb', pct: 0 });
       draw(); renderColors(body); placePop();
     };
-    body.append(add, note, coolorsBox(body));
+    body.append(add, note, moodBox(body), coolorsBox(body));
     updateTotal();
+  }
+
+  /* ── palette from the mood board ─────────────────────────────── */
+  const AUTO_COLORS = 5, SAMPLE = 64;
+
+  /* main colors of the photos and their share of the pixels; every photo
+     counts the same, whatever its resolution */
+  function extractPalette(items) {
+    const probe = el('canvas', {});
+    const g = probe.getContext('2d', { willReadFrequently: true });
+    const bins = new Map();                            // 4 bits per channel
+    for (const { img } of items) {
+      const s = Math.min(1, SAMPLE / Math.max(img.width, img.height));
+      probe.width = Math.max(1, Math.round(img.width * s));
+      probe.height = Math.max(1, Math.round(img.height * s));
+      g.drawImage(img, 0, 0, probe.width, probe.height);
+      const px = g.getImageData(0, 0, probe.width, probe.height).data;
+      const each = 1 / (probe.width * probe.height);
+      for (let i = 0; i < px.length; i += 4) {
+        if (px[i + 3] < 128) continue;                 // ignore transparency
+        const id = (px[i] >> 4) << 8 | (px[i + 1] >> 4) << 4 | (px[i + 2] >> 4);
+        let b = bins.get(id);
+        if (!b) bins.set(id, b = { r: 0, g: 0, b: 0, w: 0 });
+        b.r += px[i] * each; b.g += px[i + 1] * each; b.b += px[i + 2] * each; b.w += each;
+      }
+    }
+    const points = Array.from(bins.values(), b => ({ c: [b.r / b.w, b.g / b.w, b.b / b.w], w: b.w }));
+    if (!points.length) return [];
+
+    const dist = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+    const nearest = (c, centers) => centers.reduce((best, x, i) => dist(c, x) < dist(c, centers[best]) ? i : best, 0);
+    /* k-means with fixed seeds (same photos → same palette): start from the
+       commonest color, then add whatever is common yet far from those chosen,
+       so small accent colors get their own entry */
+    let centers = [points.reduce((a, b) => b.w > a.w ? b : a).c];
+    while (centers.length < Math.min(AUTO_COLORS, points.length)) {
+      const score = p => Math.sqrt(p.w) * dist(p.c, centers[nearest(p.c, centers)]);
+      centers.push(points.reduce((a, b) => score(b) > score(a) ? b : a).c);
+    }
+    let weights = [];
+    for (let round = 0; round < 12; round++) {
+      const sums = centers.map(() => [0, 0, 0, 0]);
+      for (const p of points) {
+        const t = sums[nearest(p.c, centers)];
+        t[0] += p.c[0] * p.w; t[1] += p.c[1] * p.w; t[2] += p.c[2] * p.w; t[3] += p.w;
+      }
+      weights = sums.map(t => t[3]);
+      centers = sums.map((t, i) => t[3] ? [t[0] / t[3], t[1] / t[3], t[2] / t[3]] : centers[i]);
+    }
+
+    /* whole percentages that add up to exactly 100 (largest remainder) */
+    const total = weights.reduce((a, b) => a + b, 0);
+    const out = centers.map((c, i) => {
+      const exact = weights[i] / total * 100;
+      return {
+        hex: '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join(''),
+        pct: Math.floor(exact), rest: exact - Math.floor(exact)
+      };
+    });
+    let left = 100 - out.reduce((a, c) => a + c.pct, 0);
+    for (const c of [...out].sort((a, b) => b.rest - a.rest)) if (left-- > 0) c.pct++;
+    return out.filter(c => c.pct > 0).sort((a, b) => b.pct - a.pct).map(({ hex, pct }) => ({ hex, pct }));
+  }
+
+  /* one-off: it overwrites the palette, and later edits stay until pressed again */
+  function moodBox(body) {
+    const box = el('div', { className: 'section' });
+    const button = el('button', {
+      type: 'button', textContent: 'Generate from mood board', disabled: !state.mood.length
+    });
+    const status = el('span', {
+      className: 'note',
+      textContent: state.mood.length ? 'Replaces the colors above.' : 'Add mood board photos first.'
+    });
+    status.setAttribute('aria-live', 'polite');
+    button.onclick = () => {
+      let colors = [];
+      try { colors = extractPalette(state.mood); } catch (e) { /* unreadable image */ }
+      if (!colors.length) { status.textContent = 'Could not read colors from these photos.'; return; }
+      state.colors = colors;
+      draw(); renderColors(body); placePop();
+    };
+    box.append(button, status);
+    return box;
   }
 
   /* Coolors has no public API: a palette travels as its link (or any pasted
