@@ -29,14 +29,16 @@
     .hit { position: absolute; border: 0; background: transparent; cursor: pointer; border-radius: 3px; }
     .hit:hover, .hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; background: rgba(96,165,250,.08); }
 
-    /* resize corner of a photo window: drag it (or use the arrow keys) */
-    .hit.grip, .hit.grip:hover, .hit.grip:focus-visible {
-      z-index: 1; min-width: 16px; min-height: 16px; cursor: nwse-resize; touch-action: none; border-radius: 0;
-      background: linear-gradient(135deg, transparent 50%, rgba(236,236,238,.85) 50%);
-    }
-    .hit.grip { opacity: 0; }
-    .stage:hover .grip, .grip:focus-visible { opacity: 1; }
-    @media (hover: none) { .hit.grip { opacity: 1; } }
+    /* dividers between photo windows: drag like a sidebar edge */
+    .hit.split, .hit.split:hover, .hit.split:focus-visible { z-index: 1; background: none; outline: none; touch-action: none; }
+    .split-x { cursor: col-resize; min-width: 10px; }
+    .split-y { cursor: row-resize; min-height: 10px; }
+    .split::after { content: ''; position: absolute; border-radius: 2px; background: var(--accent); opacity: 0; transition: opacity .12s; }
+    .split-x::after { top: 15%; bottom: 15%; left: calc(50% - 1.5px); width: 3px; }
+    .split-y::after { left: 15%; right: 15%; top: calc(50% - 1.5px); height: 3px; }
+    .stage:hover .split::after { opacity: .3; }
+    .stage:hover .split:hover::after, .split:focus-visible::after, .stage .split:active::after { opacity: 1; }
+    @media (hover: none) { .split::after { opacity: .5; } }
 
     .pop {
       position: fixed; z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
@@ -139,6 +141,8 @@
     keywords: '',
     designWords: { chars: '', props: '' },
     mood: [], chars: [], props: [],
+    /* window sizes set by dragging; anything not listed follows the photos */
+    sizes: { mood: { rows: null, cols: {} }, chars: { rows: null, cols: {} }, props: { rows: null, cols: {} } },
     colors: [
       { hex: '#2b2f36', pct: 60 },
       { hex: '#8a6a4a', pct: 30 },
@@ -152,7 +156,7 @@
 
   /* click targets, rebuilt by every preview draw */
   let hits = [];
-  const hit = (id, label, r, fn, wire) => hits.push({ id, label, r, fn, wire });
+  const hit = (id, label, r, fn, wire, cls) => hits.push({ id, label, r, fn, wire, cls });
 
   function el(tag, props) {
     return Object.assign(document.createElement(tag), props);
@@ -219,117 +223,132 @@
     hit(id, hint, { x: x - 8, y: y - 28, w: width + 16, h: step * 2 + 40 }, onEdit);
   }
 
-  /* photo windows on a column grid, closed into one framed rectangle. Every
-     photo has its own size (1 to all columns). The first `big` photos start at
-     `bigSpan` columns, the rest at `restSpan`. Mood windows are square; the
-     narrow design columns `stretch` to use their whole width and height. */
-  const LAYOUT = {
-    mood:  { cols: 6, minRows: 7, big: 4, bigSpan: 3, restSpan: 2, gap: 10 },
-    chars: { cols: 4, minRows: 8, big: 2, bigSpan: 4, restSpan: 2, gap: 8, stretch: true },
-    props: { cols: 4, minRows: 8, big: 2, bigSpan: 4, restSpan: 2, gap: 8, stretch: true }
+  /* photo windows: rows of panes that always fill the whole area. By default
+     each pane takes its photo's shape; dragging a divider resizes the two panes
+     beside it, and double-clicking it goes back to the default. */
+  const LAYOUT = {                    // empty: panes with no photos; least: with some
+    mood:  { empty: 7, least: 4, perRow: 2, gap: 10 },
+    chars: { empty: 2, least: 2, perRow: 1, gap: 8 },
+    props: { empty: 2, least: 2, perRow: 1, gap: 8 }
   };
-  const PAD = 8;
-  const spanOf = (key, item, i) => item.span || (i < LAYOUT[key].big ? LAYOUT[key].bigSpan : LAYOUT[key].restSpan);
+  const PAD = 8, MIN_PANE = 40, KEY_STEP = 15;
+  const sum = list => list.reduce((a, b) => a + b, 0);
+  /* scale a list of weights so that it adds up to `total` */
+  const share = (weights, total) => { const k = total / sum(weights); return weights.map(w => w * k); };
 
-  function packTiles(key, items, area) {
-    const { cols, minRows, big, bigSpan, gap, stretch } = LAYOUT[key];
-    const grid = [];                                   // grid[row][col] = taken
-    const free = (row, col, n) => {
-      if (col + n > cols) return false;
-      for (let y = row; y < row + n; y++)
-        for (let x = col; x < col + n; x++) if (grid[y] && grid[y][x]) return false;
-      return true;
-    };
-    const take = (row, col, n) => {
-      for (let y = row; y < row + n; y++) {
-        grid[y] = grid[y] || [];
-        for (let x = col; x < col + n; x++) grid[y][x] = true;
-      }
-      return { row, col, n };
-    };
-    /* each window goes into the first place, top to bottom, where it fits */
-    const place = n => {
-      for (let row = 0; ; row++)
-        for (let col = 0; col < cols; col++) if (free(row, col, n)) return take(row, col, n);
-    };
+  function panes(key, items, area) {
+    const { empty, least, perRow, gap } = LAYOUT[key], manual = state.sizes[key];
+    const slots = items.length ? Math.max(items.length, least) : empty;
+    const x0 = area.x + PAD, y0 = area.y + PAD, w = area.w - PAD * 2, h = area.h - PAD * 2;
+    /* empty panes count as square; extreme shapes are limited */
+    const shape = item => item ? Math.max(.4, Math.min(2.5, item.img.width / item.img.height)) : 1;
+    const all = Array.from({ length: slots }, (_, i) => shape(items[i]));
 
-    const spots = items.map((item, i) => place(spanOf(key, item, i)));
-    const blanks = [];
-    for (let i = items.length; i < big; i++) blanks.push(place(bigSpan));
-    /* fill every hole so the outline stays a rectangle */
-    const rows = Math.max(grid.length, minRows);
-    for (let row = 0; row < rows; row++) {
-      for (let col = 0; col < cols; col++) {
-        if (row + 2 <= rows && free(row, col, 2)) blanks.push(take(row, col, 2));
-        else if (free(row, col, 1)) blanks.push(take(row, col, 1));
-      }
+    /* try every number of rows (later rows get the extra panes, so the first
+       photos stay biggest) and keep the one whose natural height is closest to
+       the space there is: that leaves the least blank around the photos */
+    let best = null;
+    for (let rows = 1; rows <= Math.max(1, Math.floor(slots / perRow)); rows++) {
+      const base = Math.floor(slots / rows), extra = slots % rows;
+      const counts = Array.from({ length: rows }, (_, r) => base + (r >= rows - extra ? 1 : 0));
+      let next = 0;
+      const shapes = counts.map(n => all.slice(next, next += n));
+      const natural = shapes.map((row, r) => (w - gap * (counts[r] - 1)) / sum(row));
+      if (natural.some(n => n <= 0)) continue;
+      const miss = Math.abs(Math.log(sum(natural) / (h - gap * (rows - 1))));
+      if (!best || miss < best.miss) best = { counts, shapes, natural, miss };
     }
+    const { counts, shapes, natural } = best;
+    const heights = share(manual.rows && manual.rows.length === counts.length ? manual.rows : natural,
+      h - gap * (counts.length - 1));
 
-    const w = area.w - PAD * 2, h = area.h - PAD * 2;
-    let cw = (w - gap * (cols - 1)) / cols, ch = (h - gap * (rows - 1)) / rows;
-    if (!stretch) cw = ch = Math.min(cw, ch);
-    const width = cw * cols + gap * (cols - 1);
-    const left = area.x + PAD + (w - width) / 2, top = area.y + PAD;
-    const rect = ({ row, col, n }) => ({
-      x: left + col * (cw + gap), y: top + row * (ch + gap),
-      w: n * cw + (n - 1) * gap, h: n * ch + (n - 1) * gap
+    const cells = [], splits = [];
+    let y = y0;
+    counts.forEach((n, r) => {
+      const own = manual.cols[r];
+      const widths = share(own && own.length === n ? own : shapes[r], w - gap * (n - 1));
+      let x = x0;
+      widths.forEach((cw, i) => {
+        cells.push({ x, y, w: cw, h: heights[r] });
+        if (i < n - 1) {
+          splits.push({
+            id: 'x' + r + '-' + i, axis: 'x', sizes: widths, at: i, row: r,
+            r: { x: x + cw + gap / 2 - 9, y, w: 18, h: heights[r] }
+          });
+        }
+        x += cw + gap;
+      });
+      if (r < counts.length - 1) {
+        splits.push({
+          id: 'y' + r, axis: 'y', sizes: heights, at: r,
+          r: { x: x0, y: y + heights[r] + gap / 2 - 9, w, h: 18 }
+        });
+      }
+      y += heights[r] + gap;
     });
-    return {
-      cells: spots.map(rect), blanks: blanks.map(rect), step: (cw + ch) / 2 + gap,
-      frame: { x: left - PAD, y: area.y, w: width + PAD * 2, h: rows * (ch + gap) - gap + PAD * 2 }
-    };
+    return { cells, splits };
   }
 
-  function resize(key, item, i, n) {
-    n = Math.max(1, Math.min(LAYOUT[key].cols, n));
-    if (n === spanOf(key, item, i)) return;
-    item.span = n;
+  /* move one divider by `delta` board units, keeping both neighbors usable */
+  function moveSplit(key, split, delta) {
+    const sizes = split.sizes.slice(), i = split.at, pair = sizes[i] + sizes[i + 1];
+    const min = Math.min(MIN_PANE, pair / 2);
+    sizes[i] = Math.max(min, Math.min(pair - min, sizes[i] + delta));
+    sizes[i + 1] = pair - sizes[i];
+    if (split.axis === 'x') state.sizes[key].cols[split.row] = sizes;
+    else state.sizes[key].rows = sizes;
     draw();
   }
 
-  function wireGrip(button, key, item, i, step) {
+  function wireSplit(button, key, split) {
+    const across = split.axis === 'x';
     button.onclick = null;
+    button.ondblclick = () => {
+      if (across) delete state.sizes[key].cols[split.row];
+      else state.sizes[key].rows = null;
+      draw();
+    };
     button.onkeydown = e => {
-      const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-      if (by) { e.preventDefault(); resize(key, item, i, spanOf(key, item, i) + by); }
+      const by = (across ? { ArrowLeft: -1, ArrowRight: 1 } : { ArrowUp: -1, ArrowDown: 1 })[e.key];
+      if (by) { e.preventDefault(); moveSplit(key, split, by * KEY_STEP); }
     };
     button.onpointerdown = e => {
       if (e.button !== 0) return;
       e.preventDefault();
       button.setPointerCapture(e.pointerId);
-      /* measured once, so the repacking during the drag cannot feed back */
-      const from = { x: e.clientX, y: e.clientY, n: spanOf(key, item, i), step };
+      const from = across ? e.clientX : e.clientY;
       const scale = W / canvas.getBoundingClientRect().width;
+      /* a click without movement must not freeze the default sizes */
       button.onpointermove = m => {
-        const moved = (m.clientX - from.x + m.clientY - from.y) / 2 * scale;
-        resize(key, item, i, from.n + Math.round(moved / from.step));
+        const moved = ((across ? m.clientX : m.clientY) - from) * scale;
+        if (moved || state.sizes[key][across ? 'cols' : 'rows']) moveSplit(key, split, moved);
       };
       button.onlostpointercapture = () => { button.onpointermove = null; draw(); };
     };
   }
 
   function drawWindows(key, exporting) {
-    const list = state[key];
-    const { cells, blanks, frame, step } = packTiles(key, list, AREA[key]);
+    const list = state[key], area = AREA[key];
+    const { cells, splits } = panes(key, list, area);
     ctx.strokeStyle = LINE;
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(frame.x, frame.y, frame.w, frame.h);
-    const tile = r => { ctx.fillStyle = TILE; ctx.fillRect(r.x, r.y, r.w, r.h); };
-    list.forEach((item, i) => {
-      const r = cells[i];
-      tile(r);
-      contain(item.img, r);
-      hit(key + i, 'Edit photo ' + item.name, r, e => editImage(key, item, e));
-      const size = Math.min(30, r.w / 2, r.h / 2);
-      hit(key + '-grip' + i, 'Resize photo ' + item.name,
-        { x: r.x + r.w - size, y: r.y + r.h - size, w: size, h: size }, null,
-        button => wireGrip(button, key, item, i, step));
+    ctx.strokeRect(area.x, area.y, area.w, area.h);
+    cells.forEach((r, i) => {
+      const item = list[i];
+      ctx.fillStyle = TILE;
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      if (item) {
+        contain(item.img, r);
+        hit(key + i, 'Edit photo ' + item.name, r, e => editImage(key, item, e));
+      } else {
+        if (!exporting) text('+', r.x + r.w / 2, r.y + r.h / 2 + 10, 30, 400, DIM, 'center');
+        hit(key + '-blank' + i, 'Add photos', r, e => addMenu(key, e));
+      }
     });
-    blanks.forEach((r, i) => {
-      tile(r);
-      if (!exporting) text('+', r.x + r.w / 2, r.y + r.h / 2 + 10, 30, 400, DIM, 'center');
-      hit(key + '-blank' + i, 'Add photos', r, e => addMenu(key, e));
-    });
+    for (const split of splits) {
+      hit(key + '-split-' + split.id, 'Resize windows (double-click to reset)', split.r, null,
+        button => wireSplit(button, key, split), 'split split-' + split.axis);
+    }
   }
 
   /* photos are never cropped */
@@ -410,6 +429,7 @@
 
     title('Concept Mood Board', 48);
     title('Production Style Guide', 840);
+    hit('mood-add', 'Add photos to the mood board', { x: 48, y: 48, w: 360, h: 60 }, e => addMenu('mood', e));
     line(800, 48, 800, H - 48, INK, 1.5);
 
     keywords('keywords', 'Edit key words', state.keywords, 48, 156, 712, 22, exporting,
@@ -433,7 +453,7 @@
       let b = old.get(h.id);
       if (b) old.delete(h.id);
       else {
-        b = el('button', { type: 'button', className: h.wire ? 'hit grip' : 'hit' });
+        b = el('button', { type: 'button', className: h.cls ? 'hit ' + h.cls : 'hit' });
         b.dataset.id = h.id;
         box.append(b);
       }
@@ -444,7 +464,7 @@
         width: h.r.w / W * 100 + '%', height: h.r.h / H * 100 + '%'
       });
       b.onclick = h.fn;
-      /* never rewire a grip in the middle of its own drag */
+      /* never rewire a divider in the middle of its own drag */
       if (h.wire && !b.onpointermove) h.wire(b);
     }
     old.forEach(b => b.remove());
@@ -469,7 +489,6 @@
     }
     const list = state[key], at = list.indexOf(replace);
     if (at >= 0 && added.length) {
-      added[0].span = replace.span;
       URL.revokeObjectURL(replace.url);
       list.splice(at, 1, ...added);
     } else {
@@ -550,9 +569,6 @@
     btn('From Pinterest', () => openPinterest(key));
     btn('Upload', () => pick(key));
     btn('Replace', () => pick(key, item));
-    const n = spanOf(key, item, i);
-    btn('Bigger', () => { item.span = n + 1; done(); }).disabled = n >= LAYOUT[key].cols;
-    btn('Smaller', () => { item.span = n - 1; done(); }).disabled = n <= 1;
     btn('Move earlier', () => { list.splice(i - 1, 0, ...list.splice(i, 1)); done(); }).disabled = i === 0;
     btn('Remove', () => { URL.revokeObjectURL(item.url); list.splice(i, 1); done(); });
     openPop(e, item.name, menu);
