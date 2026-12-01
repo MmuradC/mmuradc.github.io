@@ -95,10 +95,13 @@
     .actions { display: flex; justify-content: flex-end; gap: 6px; }
     #pin-status { margin: 0; }
 
-    /* only shows up while the pointer is on the page (always on touch screens) */
-    #download { position: fixed; right: 16px; bottom: 16px; opacity: 0; transition: opacity .15s; }
-    body:hover #download, #download:focus-visible { opacity: 1; }
-    @media (hover: none) { #download { opacity: 1; } }
+    /* only show up while the pointer is on the page (always on touch screens) */
+    #tools {
+      position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px;
+      opacity: 0; transition: opacity .15s;
+    }
+    body:hover #tools, #tools:focus-within { opacity: 1; }
+    @media (hover: none) { #tools { opacity: 1; } }
   </style>
 </head>
 <body>
@@ -107,7 +110,10 @@
   <div id="hits"></div>
 </main>
 <div class="pop" id="pop" role="dialog" hidden></div>
-<button type="button" id="download">Download PNG</button>
+<div id="tools">
+  <button type="button" id="template">Template</button>
+  <button type="button" id="download">Download PNG</button>
+</div>
 <input type="file" id="picker" accept="image/*" multiple hidden/>
 <dialog id="pinterest" aria-labelledby="pin-title">
   <h2 id="pin-title">Add from Pinterest</h2>
@@ -968,6 +974,55 @@
     const key = x < 800 ? 'mood' : y > 424 ? (x < 1196 ? 'chars' : 'props') : null;
     if (key && e.dataTransfer.files.length) addFiles(key, e.dataTransfer.files);
   });
+
+  /* ── template ────────────────────────────────────────────────────
+     A ready-made mood board: these pins, in this order, with these window
+     sizes. Palette, key words and the design columns are left as they are. */
+  const TEMPLATE = {
+    pins: [
+      ['cf/24/09/cf24091bc59ebc7561201e5efec36650'],
+      ['67/30/a2/6730a2f944ecca7914b0523c3b64acf1'],
+      ['93/70/74/937074ca16563f49be7e055ac26bee95', 'flamenco dancing illustration, Bella liu on ArtStation'],
+      ['cf/63/4b/cf634b800c1308b44d51cbcf2dc0090e', 'Illustration | Emma Ream Portfolio'],
+      ['c7/20/7c/c7207c8d15d53afc662e29f3edca4b34'],
+      ['ac/88/71/ac88713ca520974900e75d0feac6884f'],
+      ['f4/5b/d0/f45bd02c3771aa0366365746292ad1a2'],
+      ['a7/07/4e/a7074e6448b34bfac05f7f6d3974a75a'],
+      ['4f/f0/23/4ff02304b25df4e378e20b04e325110e'],
+      ['3b/64/d9/3b64d983eca195bff53efe7fbd7fc531']
+    ],
+    sizes: {
+      rows: [313.37, 275.71, 226.92],
+      cols: {
+        0: [238.41, 244.93, 192.66],
+        1: [182.76, 304.61, 188.63],
+        2: [145.36, 163.59, 163.59, 193.47]
+      }
+    }
+  };
+
+  $('template').onclick = async () => {
+    const button = $('template');
+    if (state.mood.length && !confirm('Replace the mood board photos with the template?')) return;
+    button.disabled = true;
+    button.textContent = 'Loading…';
+    const loaded = await Promise.all(TEMPLATE.pins.map(([path, name]) => loadPin({
+      name: name || 'Pinterest pin',
+      sizes: ['736x', '564x'].map(size => `https://i.pinimg.com/${size}/${path}.jpg`)
+    })));
+    button.disabled = false;
+    button.textContent = 'Template';
+    const ok = loaded.filter(Boolean);
+    if (!ok.length) { alert('Could not load the template images. Check your connection.'); return; }
+    state.mood.forEach(item => URL.revokeObjectURL(item.url));
+    state.mood = ok;
+    /* the saved sizes only make sense when every picture is there */
+    state.sizes.mood = ok.length === loaded.length
+      ? JSON.parse(JSON.stringify(TEMPLATE.sizes))
+      : { rows: null, cols: {} };
+    draw();
+    if (ok.length < loaded.length) alert((loaded.length - ok.length) + ' template image(s) could not be loaded.');
+  };
 
   $('download').onclick = () => {
     draw(true);                       // export without the empty-slot hints
