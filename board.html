@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="robots" content="noindex"/>
+  <meta name="theme-color" content="#0e0e10"/>
+  <title>Board Maker — Muhammed Murad Chamaa</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
+  <style>
+    /* hidden tool page: deliberately not linked from the site nav, and kept
+       independent of base.css so the minimal look stays clean */
+    :root {
+      color-scheme: dark;
+      --bg: #0e0e10; --panel: #202024; --field: #151518; --line: #3a3a41;
+      --ink: #ececee; --dim: #94949d; --accent: #60a5fa; --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font: 14px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--bg);
+      min-height: 100vh; display: grid; place-items: center; padding: 16px;
+    }
+    [hidden] { display: none !important; }
+
+    .stage { position: relative; width: min(100%, calc((100vh - 32px) * 1600 / 1130)); }
+    canvas { display: block; width: 100%; height: auto; background: #18181b; box-shadow: 0 2px 28px rgba(0,0,0,.6); }
+
+    /* invisible click targets laid over the drawn board */
+    .hit { position: absolute; border: 0; background: transparent; cursor: pointer; border-radius: 3px; }
+    .hit:hover, .hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; background: rgba(96,165,250,.08); }
+
+    .pop {
+      position: fixed; z-index: 10; background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.6); padding: 10px; max-width: calc(100vw - 16px);
+      max-height: calc(100vh - 16px); overflow: auto;
+    }
+    textarea, input[type=text], input[type=number] {
+      font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; background: var(--field); color: inherit;
+    }
+    textarea { display: block; width: 320px; max-width: 100%; resize: vertical; }
+    button:not(.hit) {
+      font: inherit; cursor: pointer; border: 1px solid var(--line); border-radius: 4px; background: var(--field); color: inherit; padding: 6px 10px;
+    }
+    button:not(.hit):hover { border-color: var(--dim); }
+    button:disabled { opacity: .45; cursor: default; }
+    .menu { display: flex; flex-direction: column; gap: 4px; min-width: 160px; }
+    .menu button { text-align: left; }
+
+    .color-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .color-row input[type=color] { width: 36px; height: 32px; border: 1px solid var(--line); border-radius: 4px; padding: 2px; background: var(--field); }
+    .color-row input[type=text] { width: 96px; text-transform: uppercase; }
+    .color-row input[type=number] { width: 66px; }
+    .note { color: var(--dim); font-size: 12px; margin-left: 10px; }
+    .note.warn { color: var(--warn); }
+
+    .coolors { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; display: grid; gap: 6px; }
+    .coolors a { color: var(--accent); }
+    .coolors form { display: flex; gap: 6px; }
+    .coolors input { flex: 1; min-width: 0; }
+    .coolors .note { margin: 0; }
+
+    /* Pinterest picker */
+    dialog {
+      margin: auto; width: min(720px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 16px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+      box-shadow: 0 12px 48px rgba(0,0,0,.7); color: inherit;
+    }
+    dialog[open] { display: flex; flex-direction: column; gap: 10px; }
+    dialog::backdrop { background: rgba(0,0,0,.65); }
+    dialog h2 { font-size: 16px; }
+    dialog form { display: flex; gap: 6px; }
+    dialog form input { flex: 1; min-width: 0; }
+    .pins {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px;
+      overflow: auto; min-height: 0; padding: 3px;
+    }
+    .pins button:not(.hit) { padding: 0; border: 0; height: 150px; overflow: hidden; border-radius: 6px; background: var(--field); }
+    .pins button[aria-pressed=true] { outline: 3px solid var(--accent); }
+    .pins button[aria-pressed=true] img { opacity: .75; }
+    .pins img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .actions { display: flex; justify-content: flex-end; gap: 6px; }
+    #pin-status { margin: 0; }
+
+    /* only shows up while the pointer is on the page (always on touch screens) */
+    #download { position: fixed; right: 16px; bottom: 16px; opacity: 0; transition: opacity .15s; }
+    body:hover #download, #download:focus-visible { opacity: 1; }
+    @media (hover: none) { #download { opacity: 1; } }
+  </style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <canvas id="board" width="3200" height="2260" aria-hidden="true"></canvas>
+  <div id="hits"></div>
+</main>
+<div class="pop" id="pop" role="dialog" hidden></div>
+<button type="button" id="download">Download PNG</button>
+<input type="file" id="picker" accept="image/*" multiple hidden/>
+<dialog id="pinterest" aria-labelledby="pin-title">
+  <h2 id="pin-title">Add from Pinterest</h2>
+  <form id="pin-form">
+    <input type="text" id="pin-user" aria-label="Pinterest username or board link" placeholder="username or board link" autocomplete="off" spellcheck="false"/>
+    <button type="submit">Show pins</button>
+  </form>
+  <p class="note" id="pin-status" aria-live="polite"></p>
+  <div class="pins" id="pins"></div>
+  <div class="actions">
+    <button type="button" id="pin-cancel">Cancel</button>
+    <button type="button" id="pin-add" disabled>Add selected</button>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  /* board is laid out in 1600×1130 units (≈ A-series landscape), drawn at 2× */
+  const W = 1600, H = 1130, SCALE = 2, MAX_COLORS = 10;
+  const FONT = 'system-ui, sans-serif';
+  const PAPER = '#18181b', TILE = '#242429', INK = '#ececee', DIM = '#8a8a93', LINE = '#3a3a41';
+
+  /* drop zones on the canvas, same rectangles the draw pass uses */
+  const AREA = {
+    mood:  { x: 48,   y: 230, w: 712, h: 852 },
+    chars: { x: 840,  y: 610, w: 336, h: 472 },
+    props: { x: 1216, y: 610, w: 336, h: 472 }
+  };
+
+  const state = {
+    keywords: '',
+    mood: [], chars: [], props: [],
+    colors: [
+      { hex: '#2b2f36', pct: 60 },
+      { hex: '#8a6a4a', pct: 30 },
+      { hex: '#a8321f', pct: 10 }
+    ]
+  };
+
+  const canvas = document.getElementById('board');
+  const ctx = canvas.getContext('2d');
+  const $ = id => document.getElementById(id);
+
+  /* click targets, rebuilt by every preview draw */
+  let hits = [];
+  const hit = (id, label, r, fn) => hits.push({ id, label, r, fn });
+
+  function el(tag, props) {
+    return Object.assign(document.createElement(tag), props);
+  }
+
+  /* ── drawing ─────────────────────────────────────────────────── */
+  function text(str, x, y, size, weight, color, align) {
+    ctx.font = `${weight || 400} ${size}px ${FONT}`;
+    ctx.fillStyle = color || INK;
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(str, x, y);
+  }
+
+  function line(x1, y1, x2, y2, color, width) {
+    ctx.strokeStyle = color || LINE;
+    ctx.lineWidth = width || 1;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+
+  function title(str, x) {
+    ctx.font = `600 34px ${FONT}`;
+    const w = ctx.measureText(str).width;
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x, 48, w + 36, 60);
+    text(str, x + 18, 90, 34, 600);
+  }
+
+  /* word wrap, breaking over-long words; last allowed line gets an ellipsis */
+  function wrap(str, maxWidth, maxLines) {
+    const lines = [];
+    let cur = '';
+    for (let word of str.split(/\s+/).filter(Boolean)) {
+      const joined = cur ? cur + ' ' + word : word;
+      if (ctx.measureText(joined).width <= maxWidth) { cur = joined; continue; }
+      if (cur) lines.push(cur);
+      while (ctx.measureText(word).width > maxWidth) {
+        let n = word.length - 1;
+        while (n > 1 && ctx.measureText(word.slice(0, n)).width > maxWidth) n--;
+        lines.push(word.slice(0, n));
+        word = word.slice(n);
+      }
+      cur = word;
+    }
+    if (cur) lines.push(cur);
+    if (lines.length > maxLines) {
+      lines.length = maxLines;
+      let last = lines[maxLines - 1];
+      while (last && ctx.measureText(last + '…').width > maxWidth) last = last.slice(0, -1);
+      lines[maxLines - 1] = last + '…';
+    }
+    return lines;
+  }
+
+  /* mosaic: split the rectangle recursively in proportion to photo weights,
+     so any number of photos fills the area with no holes */
+  function mosaic(items, r, gap, out = []) {
+    if (!items.length) return out;
+    if (items.length === 1) { out.push({ item: items[0], r }); return out; }
+    const total = items.reduce((s, i) => s + i.weight, 0);
+    let cut = 1, sum = items[0].weight;
+    while (cut < items.length - 1 &&
+           Math.abs(sum + items[cut].weight - total / 2) <= Math.abs(sum - total / 2)) {
+      sum += items[cut++].weight;
+    }
+    const f = sum / total;
+    if (r.w > r.h) {
+      const w = (r.w - gap) * f;
+      mosaic(items.slice(0, cut), { x: r.x, y: r.y, w, h: r.h }, gap, out);
+      mosaic(items.slice(cut), { x: r.x + w + gap, y: r.y, w: r.w - gap - w, h: r.h }, gap, out);
+    } else {
+      const h = (r.h - gap) * f;
+      mosaic(items.slice(0, cut), { x: r.x, y: r.y, w: r.w, h }, gap, out);
+      mosaic(items.slice(cut), { x: r.x, y: r.y + h + gap, w: r.w, h: r.h - gap - h }, gap, out);
+    }
+    return out;
+  }
+
+  /* mood layout: square tiles that always close into one framed rectangle.
+     Four big tiles (2×2), then full rows of small ones; slots without a photo
+     stay as empty tiles. */
+  const BIG = 4, MIN_SMALL = 100, PAD = 10;
+
+  function squares(count, area, gap) {
+    const r = { x: area.x + PAD, y: area.y + PAD, w: area.w - PAD * 2, h: area.h - PAD * 2 };
+    const small = Math.max(1, count - BIG);               // at least one small row
+    /* pick the small-column count: widest block whose small tiles stay readable,
+       or, with very many photos, simply the largest small tiles */
+    let best = { score: -1 };
+    for (let cols = 5; cols <= 12; cols++) {
+      const rows = Math.ceil(small / cols);
+      /* height = width + rows × (side + gap) */
+      const width = Math.min(r.w, (r.h - rows * gap / cols) / (1 + rows / cols));
+      const side = (width - gap * (cols - 1)) / cols;
+      const score = side >= MIN_SMALL ? 1000 + width : side;
+      if (score > best.score) best = { width, cols, rows, side, score };
+    }
+    const { width, cols, rows, side } = best;
+    const left = r.x + (r.w - width) / 2, big = (width - gap) / 2, cells = [];
+    for (let i = 0; i < BIG; i++) {
+      cells.push({ x: left + (i % 2) * (big + gap), y: r.y + Math.floor(i / 2) * (big + gap), w: big, h: big });
+    }
+    for (let i = 0; i < rows * cols; i++) {
+      cells.push({
+        x: left + (i % cols) * (side + gap),
+        y: r.y + width + gap + Math.floor(i / cols) * (side + gap), w: side, h: side
+      });
+    }
+    const height = width + rows * (side + gap);
+    return { cells, frame: { x: left - PAD, y: area.y, w: width + PAD * 2, h: height + PAD * 2 } };
+  }
+
+  /* design art is never cropped */
+  function contain(img, r) {
+    const s = Math.min(r.w / img.width, r.h / img.height);
+    const w = img.width * s, h = img.height * s;
+    ctx.drawImage(img, r.x + (r.w - w) / 2, r.y + (r.h - h) / 2, w, h);
+  }
+
+  function empty(r, label) {
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(r.x, r.y, r.w, r.h);
+    ctx.setLineDash([]);
+    text(label, r.x + r.w / 2, r.y + r.h / 2 + 6, 18, 400, DIM, 'center');
+  }
+
+  function drawPalette(exporting) {
+    hit('palette', 'Edit colors', { x: 832, y: 138, w: 728, h: 382 }, editColors);
+    text('Color Palette & Ratio', 840, 168, 24, 600);
+    const colors = state.colors;
+    const total = colors.reduce((s, c) => s + c.pct, 0);
+    const row = Math.min(54, 320 / Math.max(colors.length, 1));   // 10 rows still fit
+
+    colors.forEach((c, i) => {
+      const y = 196 + i * row, size = row - 8;
+      ctx.fillStyle = c.hex;
+      ctx.fillRect(840, y, size, size);
+      ctx.strokeStyle = LINE;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(840, y, size, size);
+      const mid = y + size / 2 + 7;
+      text(c.hex.toUpperCase(), 914, mid, 20);
+      text(c.pct + '%', 1150, mid, 20, 600, INK, 'right');
+    });
+
+    const radius = 100, cx = 1390, cy = 196 + radius;   // top edge lines up with the swatches
+    if (total <= 0) {
+      if (!exporting) empty({ x: cx - radius, y: cy - radius, w: radius * 2, h: radius * 2 }, 'add ratios');
+      return;
+    }
+    let a = -Math.PI / 2;
+    for (const c of colors) {
+      if (c.pct <= 0) continue;
+      const next = a + (c.pct / total) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, a, next);
+      ctx.closePath();
+      ctx.fillStyle = c.hex;
+      ctx.fill();
+      a = next;
+    }
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  function drawDesign(key, heading, exporting) {
+    const r = AREA[key], list = state[key];
+    hit(key + '-add', 'Add images: ' + heading, { x: r.x, y: 548, w: r.w, h: 46 }, () => pick(key));
+    text(heading, r.x, 576, 24, 600);
+    line(r.x, 590, r.x + r.w, 590, INK, 1.5);
+    const area = { x: r.x, y: r.y, w: r.w, h: r.h };
+    /* always reserve at least two slots ("2+") */
+    const slots = list.slice();
+    while (slots.length < 2) slots.push({ weight: 1 });
+    mosaic(slots, area, 12).forEach(({ item, r: cell }, i) => {
+      if (item.img) {
+        contain(item.img, cell);
+        hit(key + i, 'Edit image ' + item.name, cell, e => editImage(key, item, e));
+      } else {
+        if (!exporting) empty(cell, '+ image');
+        hit(key + i, 'Add images: ' + heading, cell, () => pick(key));
+      }
+    });
+  }
+
+  function draw(exporting) {
+    hits = [];
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+    ctx.fillStyle = PAPER;
+    ctx.fillRect(0, 0, W, H);
+
+    title('Concept Mood Board', 48);
+    title('Production Style Guide', 840);
+    line(800, 48, 800, H - 48, INK, 1.5);
+
+    text('Key words:', 48, 156, 22, 600);
+    ctx.font = `400 22px ${FONT}`;
+    const offset = 176;
+    wrap(state.keywords, 760 - offset, 3)
+      .forEach((l, i) => text(l, offset, 156 + i * 30, 22));
+    if (!state.keywords.trim() && !exporting) text('click to add', offset, 156, 22, 400, DIM);
+    hit('keywords', 'Edit key words', { x: 40, y: 126, w: 728, h: 96 }, editKeywords);
+
+    const { cells, frame } = squares(state.mood.length, AREA.mood, 10);
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(frame.x, frame.y, frame.w, frame.h);
+    cells.forEach((r, i) => {
+      const item = state.mood[i];
+      ctx.fillStyle = TILE;
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      if (item) {
+        contain(item.img, r);
+        hit('mood' + i, 'Edit photo ' + item.name, r, e => editImage('mood', item, e));
+      } else {
+        if (!exporting) text('+', r.x + r.w / 2, r.y + r.h / 2 + 10, 30, 400, DIM, 'center');
+        hit('mood' + i, 'Add photos', r, addMood);
+      }
+    });
+
+    drawPalette(exporting);
+    line(840, 530, W - 48, 530);
+    drawDesign('chars', 'Character Design', exporting);
+    line(1196, 552, 1196, H - 48);
+    drawDesign('props', 'Prop Design', exporting);
+    if (!exporting) renderHits();
+  }
+
+  /* buttons are reused by id so keyboard focus survives redraws */
+  function renderHits() {
+    const box = $('hits');
+    const old = new Map(Array.from(box.children, b => [b.dataset.id, b]));
+    for (const h of hits) {
+      let b = old.get(h.id);
+      if (b) old.delete(h.id);
+      else {
+        b = el('button', { type: 'button', className: 'hit' });
+        b.dataset.id = h.id;
+        box.append(b);
+      }
+      b.setAttribute('aria-label', h.label);
+      b.title = h.label;
+      Object.assign(b.style, {
+        left: h.r.x / W * 100 + '%', top: h.r.y / H * 100 + '%',
+        width: h.r.w / W * 100 + '%', height: h.r.h / H * 100 + '%'
+      });
+      b.onclick = h.fn;
+    }
+    old.forEach(b => b.remove());
+  }
+
+  /* ── images ──────────────────────────────────────────────────── */
+  async function addFiles(key, files, replace) {
+    const failed = [], added = [];
+    for (const file of Array.from(files)) {
+      if (!file.type.startsWith('image/')) { failed.push(file.name); continue; }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.src = url;
+      try {
+        await img.decode();
+        if (!img.width || !img.height) throw new Error('no intrinsic size');
+        added.push({ img, url, name: file.name, weight: 1 });
+      } catch (e) {
+        URL.revokeObjectURL(url);
+        failed.push(file.name);
+      }
+    }
+    const list = state[key], at = list.indexOf(replace);
+    if (at >= 0 && added.length) {
+      URL.revokeObjectURL(replace.url);
+      list.splice(at, 1, ...added);
+    } else {
+      list.push(...added);
+    }
+    draw();
+    if (failed.length) alert('Could not read: ' + failed.join(', '));
+  }
+
+  let pending = null;
+  function pick(key, replace) {
+    closePop();
+    pending = { key, replace };
+    $('picker').multiple = !replace;
+    $('picker').click();
+  }
+  $('picker').onchange = async () => {
+    const input = $('picker');
+    if (pending) await addFiles(pending.key, input.files, pending.replace);
+    input.value = '';
+  };
+
+  /* ── popover ─────────────────────────────────────────────────── */
+  const pop = $('pop');
+  let opener = null;
+
+  function openPop(e, label, ...children) {
+    opener = e.currentTarget;
+    pop.replaceChildren(...children);
+    pop.setAttribute('aria-label', label);
+    pop.hidden = false;
+    /* keyboard activation has no pointer position: anchor to the target */
+    const box = opener.getBoundingClientRect();
+    pop.dataset.x = e.detail ? e.clientX : box.left;
+    pop.dataset.y = e.detail ? e.clientY : box.top;
+    placePop();
+    const first = pop.querySelector('textarea, input, button');
+    if (first) first.focus();
+  }
+
+  function placePop() {
+    const clamp = (v, size, max) => Math.max(8, Math.min(v, max - size - 8));
+    pop.style.left = clamp(Number(pop.dataset.x), pop.offsetWidth, innerWidth) + 'px';
+    pop.style.top = clamp(Number(pop.dataset.y), pop.offsetHeight, innerHeight) + 'px';
+  }
+
+  function closePop(refocus) {
+    if (pop.hidden) return;
+    pop.hidden = true;
+    pop.replaceChildren();
+    if (refocus && opener && opener.isConnected) opener.focus();
+  }
+
+  addEventListener('pointerdown', e => { if (!pop.contains(e.target)) closePop(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') closePop(true); });
+  addEventListener('resize', () => { if (!pop.hidden) placePop(); });
+
+  function editKeywords(e) {
+    const area = el('textarea', { rows: 3, value: state.keywords, placeholder: 'weathered, believable, epic scale' });
+    area.setAttribute('aria-label', 'Key words');
+    area.oninput = () => { state.keywords = area.value; draw(); };
+    area.onkeydown = ev => {
+      if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); closePop(true); }
+    };
+    openPop(e, 'Key words', area);
+  }
+
+  function editImage(key, item, e) {
+    const list = state[key], i = list.indexOf(item);
+    const menu = el('div', { className: 'menu' });
+    const btn = (label, fn) => {
+      const b = el('button', { type: 'button', textContent: label });
+      b.onclick = fn;
+      menu.append(b);
+      return b;
+    };
+    const done = () => { draw(); closePop(); };
+    if (key === 'mood') {
+      btn('From Pinterest', openPinterest);
+      btn('Upload', () => pick(key));
+    } else {
+      btn('Add images', () => pick(key));
+    }
+    btn('Replace', () => pick(key, item));
+    if (key === 'mood') {
+      btn('Make biggest', () => { list.unshift(...list.splice(i, 1)); done(); }).disabled = i === 0;
+    }
+    btn('Move earlier', () => { list.splice(i - 1, 0, ...list.splice(i, 1)); done(); }).disabled = i === 0;
+    btn('Remove', () => { URL.revokeObjectURL(item.url); list.splice(i, 1); done(); });
+    openPop(e, item.name, menu);
+  }
+
+  function addMood(e) {
+    const menu = el('div', { className: 'menu' });
+    const pinterest = el('button', { type: 'button', textContent: 'From Pinterest', onclick: openPinterest });
+    const upload = el('button', { type: 'button', textContent: 'Upload', onclick: () => pick('mood') });
+    menu.append(pinterest, upload);
+    openPop(e, 'Add photos', menu);
+  }
+
+  /* ── Pinterest ───────────────────────────────────────────────────
+     The public widget endpoint lists the latest 50 public pins, no login.
+     Pinterest's image host refuses cross-site canvas use, which would break
+     the PNG export, so pins chosen for the board are relayed through
+     wsrv.nl (picker thumbnails come straight from Pinterest). */
+  const PIN_KEY = 'board.pinterest';
+  const dialog = $('pinterest');
+  const chosen = new Set();
+  let request = 0;
+
+  /* "name", "@name", a profile link or a board link → ['name'] / ['name','board'] */
+  function pinPath(value) {
+    let v = value.trim().replace(/^@/, '');
+    v = v.replace(/^(https?:\/\/)?([a-z]+\.)?pinterest(\.[a-z]+)+\//i, '').split(/[?#]/)[0];
+    const parts = v.split('/').filter(Boolean).slice(0, 2);
+    if (parts[1] && (parts[1].startsWith('_') || parts[1] === 'pins')) parts.length = 1;
+    if (!parts.length || parts.some(p => /[\s:]/.test(p) || p.startsWith('.'))) return null;
+    return parts.map(p => { try { return decodeURIComponent(p); } catch (e) { return p; } });
+  }
+
+  function updateChosen() {
+    $('pin-add').disabled = !chosen.size;
+    $('pin-add').textContent = chosen.size ? 'Add selected (' + chosen.size + ')' : 'Add selected';
+  }
+
+  function openPinterest() {
+    closePop();
+    chosen.clear(); updateChosen();
+    $('pins').textContent = '';
+    $('pin-status').textContent = 'Shows your latest 50 public pins.';
+    let saved = '';
+    try { saved = localStorage.getItem(PIN_KEY) || ''; } catch (e) { /* storage blocked */ }
+    if (saved) $('pin-user').value = saved;
+    dialog.showModal();
+    if ($('pin-user').value) loadPins();
+    else $('pin-user').focus();
+  }
+
+  async function loadPins() {
+    const mine = ++request, status = $('pin-status');
+    chosen.clear(); updateChosen();
+    $('pins').textContent = '';
+    const parts = pinPath($('pin-user').value);
+    if (!parts) { status.textContent = 'Enter a Pinterest username or a board link.'; return; }
+    status.textContent = 'Loading…';
+    const url = 'https://widgets.pinterest.com/v3/pidgets/' + (parts.length > 1 ? 'boards/' : 'users/') +
+                parts.map(encodeURIComponent).join('/') + '/pins/';
+    let body;
+    try {
+      const res = await fetch(url, { referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000) });
+      body = await res.json();
+    } catch (e) {
+      if (mine === request) status.textContent = 'Could not reach Pinterest. Check your connection or content blocker.';
+      return;
+    }
+    if (mine !== request) return;
+    if (body.status !== 'success') { status.textContent = 'Not found, or not public.'; return; }
+    try { localStorage.setItem(PIN_KEY, parts.join('/')); } catch (e) { /* storage blocked */ }
+
+    let count = 0;
+    for (const pin of (body.data && body.data.pins) || []) {
+      const images = pin.images || {};
+      const thumb = (images['237x'] || images['236x'] || images['564x'] || {}).url;
+      if (!thumb || !thumb.startsWith('https://i.pinimg.com/')) continue;
+      const data = {
+        name: (pin.description || '').trim().slice(0, 60) || 'Pinterest pin',
+        sizes: [thumb.replace(/\/23[67]x\//, '/736x/'), (images['564x'] || {}).url || thumb]
+      };
+      const b = el('button', { type: 'button', title: data.name });
+      b.setAttribute('aria-pressed', 'false');
+      b.append(el('img', { src: thumb, alt: data.name, loading: 'lazy', referrerPolicy: 'no-referrer' }));
+      b.onclick = () => {
+        const on = !chosen.has(data);
+        if (on) chosen.add(data); else chosen.delete(data);
+        b.setAttribute('aria-pressed', String(on));
+        updateChosen();
+      };
+      $('pins').append(b);
+      count++;
+    }
+    status.textContent = count
+      ? count + ' pins. Click to select. Added images load through wsrv.nl.'
+      : 'No public pins here.';
+  }
+
+  async function loadPin({ name, sizes }) {
+    for (const source of sizes) {
+      const url = 'https://wsrv.nl/?url=' + encodeURIComponent(source);
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.referrerPolicy = 'no-referrer';
+      img.src = url;
+      try { await img.decode(); return { img, url, name, weight: 1 }; } catch (e) { /* try the next size */ }
+    }
+    return null;
+  }
+
+  $('pin-form').onsubmit = e => { e.preventDefault(); loadPins(); };
+  $('pin-cancel').onclick = () => dialog.close();
+  /* closing (button or Esc) invalidates anything still loading */
+  dialog.addEventListener('close', () => { request++; });
+  $('pin-add').onclick = async () => {
+    const mine = ++request;
+    $('pin-add').disabled = true;
+    $('pin-status').textContent = 'Adding…';
+    const loaded = await Promise.all(Array.from(chosen, loadPin));
+    if (mine !== request) return;
+    const ok = loaded.filter(Boolean);
+    state.mood.push(...ok);
+    draw();
+    dialog.close();
+    if (ok.length < loaded.length) alert((loaded.length - ok.length) + ' pin(s) could not be loaded.');
+  };
+
+  /* ── colors ──────────────────────────────────────────────────── */
+  function editColors(e) {
+    const body = el('div', {});
+    openPop(e, 'Color palette and ratio', body);
+    renderColors(body);
+    placePop();
+    const first = body.querySelector('input, button');
+    if (first) first.focus();
+  }
+
+  function renderColors(body) {
+    const note = el('span', { className: 'note' });
+    note.setAttribute('aria-live', 'polite');
+    const updateTotal = () => {
+      const total = state.colors.reduce((s, c) => s + c.pct, 0);
+      note.textContent = 'Total: ' + total + '%' + (total === 100 ? '' : ' (should be 100%)');
+      note.classList.toggle('warn', total !== 100);
+    };
+
+    body.replaceChildren();
+    state.colors.forEach((c, i) => {
+      const row = el('div', { className: 'color-row' });
+      const picker = el('input', { type: 'color', value: c.hex, ariaLabel: 'Color ' + (i + 1) });
+      const hex = el('input', { type: 'text', value: c.hex, maxLength: 7, ariaLabel: 'Hex code ' + (i + 1) });
+      const pct = el('input', { type: 'number', value: c.pct, min: 0, max: 100, ariaLabel: 'Percent ' + (i + 1) });
+      const del = el('button', { type: 'button', textContent: '×', ariaLabel: 'Remove color ' + (i + 1) });
+
+      picker.oninput = () => { c.hex = hex.value = picker.value; draw(); };
+      hex.oninput = () => {
+        const m = hex.value.trim().match(/^#?([0-9a-f]{6})$/i);
+        if (m) { c.hex = picker.value = '#' + m[1].toLowerCase(); draw(); }
+      };
+      hex.onblur = () => { hex.value = c.hex; };
+      pct.oninput = () => {
+        c.pct = Math.min(100, Math.max(0, Math.round(Number(pct.value) || 0)));
+        updateTotal(); draw();
+      };
+      pct.onblur = () => { pct.value = c.pct; };
+      del.onclick = () => { state.colors.splice(i, 1); draw(); renderColors(body); placePop(); };
+
+      row.append(picker, hex, pct, el('span', { textContent: '%' }), del);
+      body.append(row);
+    });
+
+    const add = el('button', { type: 'button', textContent: '+ Add color', disabled: state.colors.length >= MAX_COLORS });
+    add.onclick = () => {
+      state.colors.push({ hex: '#bbbbbb', pct: 0 });
+      draw(); renderColors(body); placePop();
+    };
+    body.append(add, note, coolorsBox(body));
+    updateTotal();
+  }
+
+  /* Coolors has no public API: a palette travels as its link (or any pasted
+     list of #hex codes, e.g. its CSS export) */
+  function parseColors(value) {
+    const run = value.match(/(?<![0-9a-z])(?:[0-9a-f]{6}-)+[0-9a-f]{6}(?![0-9a-z])/i);
+    let found = run ? run[0].split('-')
+      : Array.from(value.matchAll(/#([0-9a-f]{6})(?:ff)?(?![0-9a-f])/gi), m => m[1]);
+    if (!found.length) {
+      const single = value.trim().match(/^(?:.*coolors\.co\/)?([0-9a-f]{6})\/?$/i);
+      if (single) found = [single[1]];
+    }
+    return [...new Set(found.map(h => '#' + h.toLowerCase()))].slice(0, MAX_COLORS);
+  }
+
+  /* same number of colors keeps your ratios; otherwise split 100% evenly */
+  function applyPalette(hexes) {
+    const keep = hexes.length === state.colors.length;
+    const base = Math.floor(100 / hexes.length), extra = 100 - base * hexes.length;
+    state.colors = hexes.map((hex, i) => ({ hex, pct: keep ? state.colors[i].pct : base + (i < extra ? 1 : 0) }));
+  }
+
+  function coolorsBox(body) {
+    const box = el('div', { className: 'coolors' });
+    const link = el('a', {
+      href: 'https://coolors.co/palettes/trending', target: '_blank', rel: 'noopener noreferrer',
+      textContent: 'Pick a palette on Coolors ↗'
+    });
+    const form = el('form', {});
+    const input = el('input', { type: 'text', placeholder: 'paste Coolors link', ariaLabel: 'Coolors palette link' });
+    const status = el('span', { className: 'note' });
+    status.setAttribute('aria-live', 'polite');
+    const apply = () => {
+      const hexes = parseColors(input.value);
+      if (!hexes.length) { status.textContent = 'No colors found in that text.'; return; }
+      applyPalette(hexes);
+      draw(); renderColors(body); placePop();
+    };
+    form.onsubmit = e => { e.preventDefault(); apply(); };
+    /* pasting a palette applies it straight away */
+    input.onpaste = () => setTimeout(() => { if (parseColors(input.value).length > 1) apply(); });
+    form.append(input, el('button', { type: 'submit', textContent: 'Import' }));
+    box.append(link, form, status);
+    return box;
+  }
+
+  /* ── wiring ──────────────────────────────────────────────────── */
+  /* a file dropped outside a zone must not navigate away and lose the board */
+  addEventListener('dragover', e => e.preventDefault());
+  addEventListener('drop', e => e.preventDefault());
+
+  $('stage').addEventListener('drop', e => {
+    e.preventDefault();
+    const box = canvas.getBoundingClientRect();
+    const x = (e.clientX - box.left) * W / box.width;
+    const y = (e.clientY - box.top) * H / box.height;
+    const key = x < 800 ? 'mood' : y > 530 ? (x < 1196 ? 'chars' : 'props') : null;
+    if (key && e.dataTransfer.files.length) addFiles(key, e.dataTransfer.files);
+  });
+
+  $('download').onclick = () => {
+    draw(true);                       // export without the empty-slot hints
+    canvas.toBlob(blob => {
+      if (!blob) { alert('Could not create the PNG.'); return; }
+      const a = el('a', { href: URL.createObjectURL(blob), download: 'style-board.png' });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }, 'image/png');
+    draw();                           // toBlob already snapshotted the bitmap
+  };
+
+  addEventListener('beforeunload', e => {
+    if (state.keywords || state.mood.length || state.chars.length || state.props.length) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  draw();
+})();
+</script>
+</body>
+</html>

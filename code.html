@@ -261,7 +261,13 @@
     out.appendChild(line);
     out.scrollTop = out.scrollHeight;
   }
-  print(BOOT().replace(/ /g, '\u00a0'), 'res');
+  const bootText = () => BOOT().replace(/ /g, '\u00a0');
+  print(bootText(), 'res');
+  const bootLine = out.firstChild;
+  document.addEventListener('mmc:lang', () => { bootLine.textContent = bootText(); });
+
+  /* anything the visitor types is echoed back as text, never as markup */
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   function ls() {
     return ['about.txt', 'resume.txt', 'games/', 'research/',
@@ -279,7 +285,7 @@ ${T('term.help.more')}`;
   function run(raw) {
     const line = raw.trim();
     if (!line) return;
-    print('<span class="dir">$</span> <span class="cmd">' + line + '</span>');
+    print('<span class="dir">$</span> <span class="cmd">' + esc(line) + '</span>');
     const [cmd, ...args] = line.split(/\s+/);
     const arg = args.join(' ');
 
@@ -297,12 +303,12 @@ ${T('term.help.more')}`;
         print(ls().join('\n'), 'res'); if (window.MMC_SFX) MMC_SFX.play('ok'); break;
       case 'cat': {
         const f = FILES[arg];
-        if (f === undefined) { print(`cat: ${arg || '<file>'}: ${T('term.nosuchfile')}`, 'err'); if (window.MMC_SFX) MMC_SFX.play('err'); }
+        if (f === undefined) { print(`cat: ${esc(arg || '<file>')}: ${T('term.nosuchfile')}`, 'err'); if (window.MMC_SFX) MMC_SFX.play('err'); }
         else { print(f, 'res'); if (window.MMC_SFX) MMC_SFX.play('ok'); }
         break;
       }
       default:
-        print(`${cmd}: ${T('term.notfound')} <b>help</b>)`, 'err');
+        print(`${esc(cmd)}: ${T('term.notfound')} <b>help</b>)`, 'err');
         if (window.MMC_SFX) MMC_SFX.play('err');
     }
   }
@@ -316,8 +322,17 @@ ${T('term.help.more')}`;
   /* ambient auto-typing when the user is idle: types help + a demo cat */
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const demo = ['help', 'cat resume.txt'];
-    let di = 0, ci = 0, paused = false;
-    addEventListener('keypress', () => { paused = true; });
+    let di = 0, ci = 0, paused = false, timer = 0;
+    /* the first sign of a visitor ends the demo and hands over an empty prompt */
+    const stopDemo = () => {
+      if (paused) return;
+      paused = true;
+      clearTimeout(timer);
+      inp.value = '';
+      inp.setAttribute('placeholder', T('code.placeholder'));
+    };
+    inp.addEventListener('focus', stopDemo);
+    addEventListener('keydown', stopDemo, true);
 
     (function typeIdle() {
       if (paused) return;
@@ -325,15 +340,14 @@ ${T('term.help.more')}`;
       inp.setAttribute('placeholder', '');
       inp.value = s.slice(0, ++ci);
       if (ci >= s.length) {
-        setTimeout(() => {
-          if (paused) return;
+        timer = setTimeout(() => {
           run(inp.value); inp.value = '';
           ci = 0; di++;
           typeIdle();
         }, 1400);
         return;
       }
-      setTimeout(typeIdle, 90 + Math.random() * 60);
+      timer = setTimeout(typeIdle, 90 + Math.random() * 60);
     })();
   }
 })();

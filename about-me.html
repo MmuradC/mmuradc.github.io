@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>About Me — Muhammed Murad Chamaa</title>
+  <title data-i18n="about.title">About Me — Muhammed Murad Chamaa</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"/>
   <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
@@ -207,6 +207,7 @@
       transform: rotate(-1deg);
       margin-bottom: 4px;
     }
+    html[dir="rtl"] .intro h1 { line-height: 1.35; }  /* room for Arabic descenders */
     .intro .sub {
       color: #d9c9a8;
       font-size: 21px;
@@ -229,6 +230,8 @@
     .sheet > .frame {
       position: absolute;
       inset: -1px;
+      width: calc(100% + 2px);    /* an <svg> ignores inset for its size */
+      height: calc(100% + 2px);
       pointer-events: none;
       overflow: visible;
     }
@@ -348,7 +351,7 @@
     .polaroid {
       position: relative;
       background: #fcf7ec;
-      padding: 10px 10px 42px;
+      padding: 10px 10px 4px;
       transform: rotate(1.6deg);
       box-shadow: 0 20px 30px -16px rgba(0,0,0,.85), 0 0 50px rgba(255,179,71,.12);
       margin-bottom: 26px;
@@ -362,8 +365,7 @@
       filter: sepia(.22) contrast(1.03) saturate(.92) brightness(1.02);
     }
     .polaroid figcaption {
-      position: absolute;
-      left: 0; right: 0; bottom: 10px;
+      padding: 6px 0 4px;
       text-align: center;
       font-family: 'Site Hand', system-ui, sans-serif;
       font-size: 21px;
@@ -783,28 +785,29 @@
   <!-- ══ the writing, floating over the room ══ -->
   <main class="lofi">
     <div class="intro">
-      <h1>about me</h1>
-      <p class="sub">computer engineer · game dev · researcher<br/>usually here, after dark</p>
+      <h1 data-i18n="about.heading">about me</h1>
+      <p class="sub"><span data-i18n="about.sub">computer engineer · game dev · researcher</span><br/><span data-i18n="about.sub2">usually here, after dark</span></p>
     </div>
 
     <div class="col-bio">
       <article class="sheet">
         <svg class="frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path vector-effect="non-scaling-stroke"
-                d="M2 4 C 30 1, 70 6, 98 3 C 99 30, 96 68, 99 97 C 70 99, 32 95, 2 98 C 4 70, 1 32, 2 4 Z"/>
+                d="M2 .8 C 30 .3, 70 1.1, 98 .6 C 99 30, 96 68, 99 99.3 C 70 99.7, 32 98.8, 2 99.4 C 4 70, 1 32, 2 .8 Z"/>
         </svg>
         <span class="tape tl" aria-hidden="true"></span>
         <span class="tape tr" aria-hidden="true"></span>
 
-        <div class="md" id="about-desc"></div>
+        <!-- the bio comes from INFO.md and is English only -->
+        <div class="md" id="about-desc" lang="en" dir="ltr"></div>
         <div class="chips" id="tech-chips"></div>
 
         <p class="margin-note">
-          for admin: this page reads <code>INFO.md</code> → run <code>python3 build-data.py</code> to update it
+          <span data-i18n="about.admin">for admin: this page reads</span> <code dir="ltr">INFO.md</code> <span data-i18n="about.admin2">— to update it, run</span> <code dir="ltr">python3 build-data.py</code>
         </p>
       </article>
 
-      <p class="wall-note" style="margin-top:34px">
+      <p class="wall-note" style="margin-top:34px" data-i18n="about.note">
         if you're reading this at 3am, we're the same kind of person —
         the build is either finished or it isn't, and either way you're still here.
       </p>
@@ -814,16 +817,16 @@
       <article class="sheet alt">
         <svg class="frame" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path vector-effect="non-scaling-stroke"
-                d="M2 3 C 34 6, 66 1, 98 5 C 96 34, 99 66, 97 98 C 68 95, 30 99, 3 96 C 5 66, 1 33, 2 3 Z"/>
+                d="M2 .6 C 34 1.1, 66 .3, 98 .9 C 96 34, 99 66, 97 99.4 C 68 98.9, 30 99.7, 3 99.1 C 5 66, 1 33, 2 .6 Z"/>
         </svg>
         <span class="tape bl" aria-hidden="true"></span>
 
         <figure class="polaroid" id="polaroid">
           <img id="profile-img" src="" alt="Portrait of Murad"/>
-          <figcaption>me, pretending to be awake</figcaption>
+          <figcaption data-i18n="about.caption">me, pretending to be awake</figcaption>
         </figure>
 
-        <p style="font-size:19px;color:var(--ink-soft)">
+        <p style="font-size:19px;color:var(--ink-soft)" data-i18n="about.blurb">
           Usually found between a compiler error and a coffee refill. If it's about
           games, quantum chips, or Linux, I'm already interested.
         </p>
@@ -899,9 +902,10 @@ function md(src) {
       <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;
                   background:rgba(59,50,39,.06);
                   font-family:'Caveat',cursive;font-size:24px;color:#9d917c;text-align:center">
-        no photo yet<br/>— add one to _assets —
+        <span data-i18n="about.nophoto">no photo yet</span><br/><span data-i18n="about.nophoto2">— add one to _assets —</span>
       </div>
-      <figcaption>me, pretending to be awake</figcaption>`;
+      <figcaption data-i18n="about.caption">me, pretending to be awake</figcaption>`;
+    if (window.MMC_I18N) MMC_I18N.apply(fig);
   });
   img.src = D.profile.thumbnail;
 
