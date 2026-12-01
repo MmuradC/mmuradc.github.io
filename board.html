@@ -121,12 +121,13 @@
   /* drop zones on the canvas, same rectangles the draw pass uses */
   const AREA = {
     mood:  { x: 48,   y: 230, w: 712, h: 852 },
-    chars: { x: 840,  y: 610, w: 336, h: 472 },
-    props: { x: 1216, y: 610, w: 336, h: 472 }
+    chars: { x: 840,  y: 590, w: 336, h: 492 },
+    props: { x: 1216, y: 590, w: 336, h: 492 }
   };
 
   const state = {
     keywords: '',
+    designWords: { chars: '', props: '' },
     mood: [], chars: [], props: [],
     colors: [
       { hex: '#2b2f36', pct: 60 },
@@ -221,6 +222,17 @@
     return out;
   }
 
+  /* "Key words:" label with the words wrapping beside it (up to 3 lines) */
+  function keywords(id, hint, words, x, y, width, size, exporting, onEdit) {
+    text('Key words:', x, y, size, 600);
+    ctx.font = `600 ${size}px ${FONT}`;
+    const offset = ctx.measureText('Key words:').width + 10, step = Math.round(size * 1.36);
+    ctx.font = `400 ${size}px ${FONT}`;
+    wrap(words, width - offset, 3).forEach((l, i) => text(l, x + offset, y + i * step, size));
+    if (!words.trim() && !exporting) text('click to add', x + offset, y, size, 400, DIM);
+    hit(id, hint, { x: x - 8, y: y - 28, w: width + 16, h: step * 2 + 40 }, onEdit);
+  }
+
   /* mood layout: square tiles that always close into one framed rectangle.
      Four big tiles (2×2), then full rows of small ones; slots without a photo
      stay as empty tiles. */
@@ -272,22 +284,23 @@
   }
 
   function drawPalette(exporting) {
-    hit('palette', 'Edit colors', { x: 832, y: 138, w: 728, h: 382 }, editColors);
+    hit('palette', 'Edit colors', { x: 832, y: 138, w: 728, h: 278 }, editColors);
     text('Color Palette & Ratio', 840, 168, 24, 600);
     const colors = state.colors;
     const total = colors.reduce((s, c) => s + c.pct, 0);
-    const row = Math.min(54, 320 / Math.max(colors.length, 1));   // 10 rows still fit
+    const perColumn = colors.length > 5 ? Math.ceil(colors.length / 2) : 5;
 
     colors.forEach((c, i) => {
-      const y = 196 + i * row, size = row - 8;
+      const x = 840 + Math.floor(i / perColumn) * 220;
+      const y = 196 + (i % perColumn) * 42, size = 34;
       ctx.fillStyle = c.hex;
-      ctx.fillRect(840, y, size, size);
+      ctx.fillRect(x, y, size, size);
       ctx.strokeStyle = LINE;
       ctx.lineWidth = 1;
-      ctx.strokeRect(840, y, size, size);
-      const mid = y + size / 2 + 7;
-      text(c.hex.toUpperCase(), 914, mid, 20);
-      text(c.pct + '%', 1150, mid, 20, 600, INK, 'right');
+      ctx.strokeRect(x, y, size, size);
+      const mid = y + size / 2 + 6;
+      text(c.hex.toUpperCase(), x + 48, mid, 18);
+      text(c.pct + '%', x + 196, mid, 18, 600, INK, 'right');
     });
 
     const radius = 100, cx = 1390, cy = 196 + radius;   // top edge lines up with the swatches
@@ -316,9 +329,11 @@
 
   function drawDesign(key, heading, exporting) {
     const r = AREA[key], list = state[key];
-    hit(key + '-add', 'Add images: ' + heading, { x: r.x, y: 548, w: r.w, h: 46 }, () => pick(key));
-    text(heading, r.x, 576, 24, 600);
-    line(r.x, 590, r.x + r.w, 590, INK, 1.5);
+    hit(key + '-add', 'Add images: ' + heading, { x: r.x, y: 440, w: r.w, h: 46 }, () => pick(key));
+    text(heading, r.x, 468, 24, 600);
+    line(r.x, 482, r.x + r.w, 482, INK, 1.5);
+    keywords(key + '-words', 'Edit key words: ' + heading, state.designWords[key], r.x, 516, r.w, 18, exporting,
+      e => editText(e, heading + ' key words', state.designWords[key], v => { state.designWords[key] = v; }));
     const area = { x: r.x, y: r.y, w: r.w, h: r.h };
     /* always reserve at least two slots ("2+") */
     const slots = list.slice();
@@ -344,13 +359,8 @@
     title('Production Style Guide', 840);
     line(800, 48, 800, H - 48, INK, 1.5);
 
-    text('Key words:', 48, 156, 22, 600);
-    ctx.font = `400 22px ${FONT}`;
-    const offset = 176;
-    wrap(state.keywords, 760 - offset, 3)
-      .forEach((l, i) => text(l, offset, 156 + i * 30, 22));
-    if (!state.keywords.trim() && !exporting) text('click to add', offset, 156, 22, 400, DIM);
-    hit('keywords', 'Edit key words', { x: 40, y: 126, w: 728, h: 96 }, editKeywords);
+    keywords('keywords', 'Edit key words', state.keywords, 48, 156, 712, 22, exporting,
+      e => editText(e, 'Key words', state.keywords, v => { state.keywords = v; }));
 
     const { cells, frame } = squares(state.mood.length, AREA.mood, 10);
     ctx.strokeStyle = LINE;
@@ -370,9 +380,9 @@
     });
 
     drawPalette(exporting);
-    line(840, 530, W - 48, 530);
+    line(840, 424, W - 48, 424);
     drawDesign('chars', 'Character Design', exporting);
-    line(1196, 552, 1196, H - 48);
+    line(1196, 446, 1196, H - 48);
     drawDesign('props', 'Prop Design', exporting);
     if (!exporting) renderHits();
   }
@@ -476,14 +486,14 @@
   addEventListener('keydown', e => { if (e.key === 'Escape') closePop(true); });
   addEventListener('resize', () => { if (!pop.hidden) placePop(); });
 
-  function editKeywords(e) {
-    const area = el('textarea', { rows: 3, value: state.keywords, placeholder: 'weathered, believable, epic scale' });
-    area.setAttribute('aria-label', 'Key words');
-    area.oninput = () => { state.keywords = area.value; draw(); };
+  function editText(e, label, value, save) {
+    const area = el('textarea', { rows: 3, value, placeholder: 'weathered, believable, epic scale' });
+    area.setAttribute('aria-label', label);
+    area.oninput = () => { save(area.value); draw(); };
     area.onkeydown = ev => {
       if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); closePop(true); }
     };
-    openPop(e, 'Key words', area);
+    openPop(e, label, area);
   }
 
   function editImage(key, item, e) {
@@ -740,7 +750,7 @@
     const box = canvas.getBoundingClientRect();
     const x = (e.clientX - box.left) * W / box.width;
     const y = (e.clientY - box.top) * H / box.height;
-    const key = x < 800 ? 'mood' : y > 530 ? (x < 1196 ? 'chars' : 'props') : null;
+    const key = x < 800 ? 'mood' : y > 424 ? (x < 1196 ? 'chars' : 'props') : null;
     if (key && e.dataTransfer.files.length) addFiles(key, e.dataTransfer.files);
   });
 
@@ -756,7 +766,7 @@
   };
 
   addEventListener('beforeunload', e => {
-    if (state.keywords || state.mood.length || state.chars.length || state.props.length) {
+    if (state.keywords || state.designWords.chars || state.designWords.props || state.mood.length || state.chars.length || state.props.length) {
       e.preventDefault();
       e.returnValue = '';
     }
