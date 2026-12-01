@@ -977,9 +977,9 @@
 
   /* ── template ────────────────────────────────────────────────────
      A ready-made mood board: these pins, in this order, with these window
-     sizes and this palette. Key words and the design columns are left as they
-     are. */
+     sizes, key words and palette. The design columns are left as they are. */
   const TEMPLATE = {
+    keywords: 'dark aesthetic, victorian',
     colors: [
       { hex: '#3e312f', pct: 30 },
       { hex: '#0e0c0c', pct: 30 },
@@ -1013,8 +1013,8 @@
 
   $('template').onclick = async () => {
     const button = $('template');
-    const edited = state.mood.length || JSON.stringify(state.colors) !== startColors;
-    if (edited && !confirm('Replace the mood board photos and color palette with the template?')) return;
+    const edited = state.mood.length || state.keywords.trim() || JSON.stringify(state.colors) !== startColors;
+    if (edited && !confirm('Replace the mood board photos, key words and color palette with the template?')) return;
     button.disabled = true;
     button.textContent = 'Loading…';
     const loaded = await Promise.all(TEMPLATE.pins.map(([path, name]) => loadPin({
@@ -1033,6 +1033,7 @@
       : { rows: null, cols: {} };
     state.colors = TEMPLATE.colors.map(c => ({ ...c }));     // edits must not change the template
     closePop();                      // an open color editor would show old values
+    state.keywords = TEMPLATE.keywords;
     draw();
     if (ok.length < loaded.length) alert((loaded.length - ok.length) + ' template image(s) could not be loaded.');
   };
