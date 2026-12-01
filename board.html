@@ -56,6 +56,8 @@
     button:disabled { opacity: .45; cursor: default; }
     .menu { display: flex; flex-direction: column; gap: 4px; min-width: 160px; }
     .menu button { text-align: left; }
+    .links { display: grid; gap: 6px; }
+    .links .note { margin: 0; max-width: 320px; }
 
     .color-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
     .color-row input[type=color] { width: 36px; height: 32px; border: 1px solid var(--line); border-radius: 4px; padding: 2px; background: var(--field); }
@@ -568,6 +570,7 @@
     const done = () => { draw(); closePop(); };
     btn('From Pinterest', () => openPinterest(key));
     btn('Upload', () => pick(key));
+    btn('Paste link', () => pasteLink(key));
     btn('Replace', () => pick(key, item));
     btn('Move earlier', () => { list.splice(i - 1, 0, ...list.splice(i, 1)); done(); }).disabled = i === 0;
     btn('Remove', () => { URL.revokeObjectURL(item.url); list.splice(i, 1); done(); });
@@ -578,7 +581,8 @@
     const menu = el('div', { className: 'menu' });
     const pinterest = el('button', { type: 'button', textContent: 'From Pinterest', onclick: () => openPinterest(key) });
     const upload = el('button', { type: 'button', textContent: 'Upload', onclick: () => pick(key) });
-    menu.append(pinterest, upload);
+    const link = el('button', { type: 'button', textContent: 'Paste link', onclick: () => pasteLink(key) });
+    menu.append(pinterest, upload, link);
     openPop(e, 'Add photos', menu);
   }
 
@@ -679,6 +683,78 @@
       try { await img.decode(); return { img, url, name }; } catch (e) { /* try the next size */ }
     }
     return null;
+  }
+
+  /* ── pasted links ────────────────────────────────────────────────
+     Works for any single pin, however old: either the pin's own address or
+     "copy image address". Other sites work only if they allow it. */
+  async function loadLink(link) {
+    let url;
+    try { url = new URL(link); } catch (e) { return null; }
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+
+    const pin = /(^|\.)pinterest(\.[a-z]+)+$/.test(url.hostname) &&
+                url.pathname.match(/^\/pin\/(?:[^/]*--)?(\d+)/);
+    if (pin) {
+      try {
+        const res = await fetch('https://widgets.pinterest.com/v3/pidgets/pins/info/?pin_ids=' + pin[1],
+          { referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000) });
+        const data = (await res.json()).data[0];
+        const images = data.images || {};
+        const best = (images['564x'] || images['237x'] || images['236x']).url;
+        if (!best.startsWith('https://i.pinimg.com/')) return null;
+        return loadPin({
+          name: (data.description || '').trim().slice(0, 60) || 'Pinterest pin',
+          sizes: [best.replace(/\/\d+x\//, '/736x/'), best]
+        });
+      } catch (e) { return null; }
+    }
+
+    const name = url.pathname.split('/').pop() || url.hostname;
+    if (url.protocol === 'https:' && url.hostname === 'i.pinimg.com') {
+      const large = url.href.replace(/\/(originals|\d+x[^/]*)\//, '/736x/');
+      return loadPin({ name, sizes: [...new Set([large, url.href])] });
+    }
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.referrerPolicy = 'no-referrer';
+    img.src = url.href;
+    try { await img.decode(); return { img, url: url.href, name }; } catch (e) { return null; }
+  }
+
+  function pasteLink(key) {
+    /* the menu button is about to be replaced: stay anchored where it was */
+    const anchor = { currentTarget: opener, detail: 1, clientX: Number(pop.dataset.x), clientY: Number(pop.dataset.y) };
+    const area = el('textarea', { rows: 3, placeholder: 'pin link or image address' });
+    area.setAttribute('aria-label', 'Pin links or image addresses');
+    const add = el('button', { type: 'button', textContent: 'Add' });
+    const status = el('p', { className: 'note', textContent: 'One or more links. Enter adds them.' });
+    status.setAttribute('aria-live', 'polite');
+    const box = el('div', { className: 'links' });
+    box.append(area, add, status);
+
+    const submit = async () => {
+      const links = area.value.split(/\s+/).filter(Boolean);
+      if (!links.length || add.disabled) return;
+      add.disabled = true;
+      status.textContent = 'Loading…';
+      const loaded = await Promise.all(links.map(loadLink));
+      if (!box.isConnected) return;                    // closed meanwhile: cancelled
+      state[key].push(...loaded.filter(Boolean));
+      draw();
+      const failed = links.filter((_, i) => !loaded[i]);
+      if (!failed.length) { closePop(); return; }
+      area.value = failed.join('\n');
+      add.disabled = false;
+      status.textContent = failed.length + ' link(s) could not be loaded. Use a pin link or "Copy image address"; ' +
+        'for other sites, download the image and use Upload.';
+      placePop();
+    };
+    add.onclick = submit;
+    area.onkeydown = ev => {
+      if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); submit(); }
+    };
+    openPop(anchor, 'Paste link', box);
   }
 
   $('pin-form').onsubmit = e => { e.preventDefault(); loadPins(); };
