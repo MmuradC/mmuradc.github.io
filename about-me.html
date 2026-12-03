@@ -80,7 +80,6 @@
     }
     html[dir="rtl"] .intro h1 { line-height: 1.35; }  /* room for Arabic descenders */
     .intro .sub { color: var(--ink); font-size: 20px; }
-    .intro .sub2 { color: var(--ink-soft); font-size: 18px; }
 
     .sheet.profile { text-align: center; padding: 14px 14px 20px; }
     .profile img {
@@ -189,7 +188,7 @@
       opacity: .7;
     }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+    .chips { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 28px; }
     .chips span {
       font-size: 14px;
       color: var(--ink);
@@ -248,7 +247,6 @@
     <header class="intro">
       <h1 data-i18n="about.heading">about me</h1>
       <p class="sub" data-i18n="about.sub">computer engineer</p>
-      <p class="sub2" data-i18n="about.sub2">Gazi University, Ankara</p>
       <div class="chips" id="tech-chips" dir="ltr"></div>
       <p class="wall-note" data-i18n="about.note">Most Original Software Award, TEKNOFEST 2025.</p>
     </header>
@@ -344,7 +342,7 @@ function md(src) {
   img.src = D.profile.thumbnail;
 
   document.getElementById('tech-chips').innerHTML =
-    D.profile.technologies.map(t => `<span>${t}</span>`).join('');
+    D.profile.technologies.map(t => `<span>${t.replace(/>/g, '&rsaquo;')}</span>`).join('');
 
 })();
 </script>

@@ -50,7 +50,9 @@ def read_multiline_field(block: str, name: str) -> str:
 
 
 def split_list(value: str) -> list:
-    return [p.strip() for p in value.split(",") if p.strip()]
+    # use ';' between entries when an entry itself contains commas
+    sep = ";" if ";" in value else ","
+    return [p.strip() for p in value.split(sep) if p.strip()]
 
 
 def split_heading(text: str, heading: str) -> str:

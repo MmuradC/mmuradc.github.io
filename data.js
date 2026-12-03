@@ -6,16 +6,8 @@ window.SITE_DATA = {
     "thumbnail": "_assets/murad_profile_picture.jpg",
     "description": "Computer engineer, game developer and award-winning researcher. Third-year Computer Engineering student at Gazi University, Ankara (GPA 3.50/4.00). Working on games, machine learning systems and quantum research. Chairman of the Digital Game Design Society and member of the Ergenekon R&D Team.",
     "technologies": [
-      "Unity",
-      "Godot",
-      "C++",
-      "C#",
-      "Python",
-      "GDScript",
-      "QisKit",
-      "XGBoost",
-      "CatBoost",
-      "Linux"
+      "Unity > C#",
+      "Godot > C++, GDScript"
     ]
   },
   "about_md": "## Hello, I'm Murad\n\nI am a computer engineering student at Gazi University working across game development, machine learning and quantum computing research.\n\nI have been developing games since an early age, and today I combine that experience with an engineering and research background.\n\n### Current focus\n\n- Developing a multiplayer, physics-based platformer\n- Designing superconducting quantum chips (transmon qubits) for TEKNOFEST 2026\n- Chairing the Digital Game Design Society at Gazi University\n\n### Experience & achievements\n\n- Received the **Most Original Software Award** at TEKNOFEST 2025 for a 5G indoor positioning system (fingerprinting + multilateration + PyTorch/XGBoost)\n- Served as a board member of the Ergenekon R&D Team and the Data Science Society\n\n### Technical skills\n\nGame development with Unity 6 and Godot 4; machine learning with Python.\n\nDaily use of [Arch](https://archlinux.org) and [Fedora](https://fedoraproject.org) Linux.\n\n**Languages:** Turkish (native), English (C1), Arabic (B1).",

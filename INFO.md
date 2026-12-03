@@ -10,7 +10,7 @@ _assets/murad_profile_picture.jpg
 Computer engineer, game developer and award-winning researcher. Third-year Computer Engineering student at Gazi University, Ankara (GPA 3.50/4.00). Working on games, machine learning systems and quantum research. Chairman of the Digital Game Design Society and member of the Ergenekon R&D Team.
 
 **Technologies**
-Unity, Godot, C++, C#, Python, GDScript, QisKit, XGBoost, CatBoost, Linux
+Unity > C#; Godot > C++, GDScript
 
 # About
 
