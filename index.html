@@ -11,15 +11,14 @@
   <link rel="manifest" href="site.webmanifest"/>
   <meta name="theme-color" content="#1a130d"/>
   <style>
-    /* ── the one typeface: a handwritten TTF, self-hosted ────────────────
-       Shantell Sans covers Latin + Turkish + Cyrillic, so it serves every
-       European language in the picker. CJK / Arabic / Devanagari / Bengali
-       fall back to the system font (no single handwriting face covers
-       those scripts — that is a font-technology limit, not a choice). */
+    /* ── the one typeface: Fraunces (variable serif, self-hosted) ─────────
+       Covers Latin incl. Turkish and Vietnamese. It has NO Cyrillic, Greek,
+       Arabic, CJK, Devanagari or Bengali: those scripts fall back to
+       Georgia / the system serif, then the system font. */
     @font-face {
-      font-family: 'Site Hand';
-      src: url('assets/fonts/ShantellSans.ttf') format('truetype');
-      font-weight: 300 800;
+      font-family: 'Site Serif';
+      src: url('assets/fonts/Fraunces.ttf') format('truetype');
+      font-weight: 100 900;
       font-style: normal;
       font-display: swap;
     }
@@ -81,8 +80,9 @@
 
     /* readable handwritten font for welcome + nav labels */
     .welcome {
-      font-family: 'Site Hand', system-ui, sans-serif;
+      font-family: 'Site Serif', Georgia, 'Times New Roman', serif;
       font-size: clamp(60px, 8vw, 112px);
+      font-weight: 400;
       line-height: 1;
       color: var(--pg-text);
       text-shadow: 0 2px 18px rgba(0,0,0,.5);
@@ -90,13 +90,6 @@
     }
     .welcome-sub { margin-top: 10px; font-size: 22px; color: var(--pg-dim); line-height: 1.4; }
     .welcome-sub b { font-weight: normal; color: var(--pg-text); }
-    .welcome-hint {
-      margin-top: 14px;
-      font-size: 17px;
-      color: rgba(95, 111, 128, .9);
-      animation: hint-fade 3.5s ease-in-out infinite;
-    }
-    @keyframes hint-fade { 0%,100% { opacity: .45; } 50% { opacity: .95; } }
 
     .stack { display: flex; flex-direction: column; padding: 4px 0; }
 
@@ -115,7 +108,7 @@
 
     .stack a.cell .num   { display: none; }
     .stack a.cell .label {
-      font-family: 'Site Hand', system-ui, sans-serif;
+      font-family: 'Site Serif', Georgia, 'Times New Roman', serif;
       font-size: 36px;
       line-height: 1.1;
       color: var(--pg-text);
@@ -150,8 +143,7 @@
     <div class="panel-col">
       <section class="panel welcome-panel">
         <h1 class="welcome" data-i18n="index.welcome">welcome</h1>
-        <p class="welcome-sub"><b>Muhammed Murad Chamaa</b><br/><span data-i18n="index.tagline">computer engineer · game dev · researcher</span></p>
-        <p class="welcome-hint" data-i18n="index.hint">click the water — it hears you</p>
+        <p class="welcome-sub"><b>Muhammed Murad Chamaa</b><br/><span data-i18n="index.tagline">computer engineer</span></p>
       </section>
 
       <section>

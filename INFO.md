@@ -7,7 +7,7 @@ Muhammed Murad Chamaa
 _assets/murad_profile_picture.jpg
 
 **Description**
-Computer engineer, Game developer, and Award-winning researcher. Third-year Computer Engineering student at Gazi University, Ankara (GPA 3.50/4.00). Building games, ML systems, and quantum experiments. Chairman of the Digital Game Design Society and member of the Ergenekon R&D Team.
+Computer engineer, game developer and award-winning researcher. Third-year Computer Engineering student at Gazi University, Ankara (GPA 3.50/4.00). Working on games, machine learning systems and quantum research. Chairman of the Digital Game Design Society and member of the Ergenekon R&D Team.
 
 **Technologies**
 Unity, Godot, C++, C#, Python, GDScript, QisKit, XGBoost, CatBoost, Linux
@@ -16,26 +16,26 @@ Unity, Godot, C++, C#, Python, GDScript, QisKit, XGBoost, CatBoost, Linux
 
 ## Hello, I'm Murad
 
-I build games and then I build the science behind the pixels.
+I am a computer engineering student at Gazi University working across game development, machine learning and quantum computing research.
 
-Since I could reach a keyboard I've been making games — now I do it seriously, in postgraduate mode... sort of.
+I have been developing games since an early age, and today I combine that experience with an engineering and research background.
 
-### Currently
+### Current focus
 
-- Building a multiplayer physics-based platformer — sleep is negotiable, shipping is not
-- Learning superconducting quantum chip design for TEKNOFEST 2026. Transmon qubits: beautiful and terrifying in equal measure
-- Chairman of the Digital Game Design Society at Gazi University
+- Developing a multiplayer, physics-based platformer
+- Designing superconducting quantum chips (transmon qubits) for TEKNOFEST 2026
+- Chairing the Digital Game Design Society at Gazi University
 
-### Previously
+### Experience & achievements
 
-- Won the **Most Original Software Award** at TEKNOFEST 2025 with a 5G indoor positioning system (fingerprinting + multilateration + PyTorch/XGBoost)
-- Board member of the Ergenekon R&D Team and the Data Science Society
+- Received the **Most Original Software Award** at TEKNOFEST 2025 for a 5G indoor positioning system (fingerprinting + multilateration + PyTorch/XGBoost)
+- Served as a board member of the Ergenekon R&D Team and the Data Science Society
 
-### Tools & langs
+### Technical skills
 
-Unity 6, Godot 4, Python for everything ML.
+Game development with Unity 6 and Godot 4; machine learning with Python.
 
-Running [Arch](https://archlinux.org) and [Fedora](https://fedoraproject.org) — yes, both.
+Daily use of [Arch](https://archlinux.org) and [Fedora](https://fedoraproject.org) Linux.
 
 **Languages:** Turkish (native), English (C1), Arabic (B1).
 
@@ -45,13 +45,13 @@ Running [Arch](https://archlinux.org) and [Fedora](https://fedoraproject.org) �
 **Org**  Self / itch.io
 **Period**  2019 → now
 **Icon**  ``
-**Desc**  Shipped multiple 2D games in Godot and Unity, including World's Hardest Golf Game — live publicly, with players in the wild.
+**Desc**  Released multiple 2D games built with Godot and Unity, including the publicly available World's Hardest Golf Game.
 
 **Role**  Chairman
 **Org**  Digital Game Design Society, Gazi University
 **Period**  2024 → now
 **Icon**  `Δ`
-**Desc**  Leading a student society of game-makers: events, jams, and workshops, and keeping everyone shipping.
+**Desc**  Leading a student society of game developers: organising events, game jams and workshops, and supporting project delivery.
 
 **Role**  Researcher & Chip Designer
 **Org**  Ergenekon R&D Team

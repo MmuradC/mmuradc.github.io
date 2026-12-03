@@ -29,7 +29,8 @@
     ['de', 'Deutsch'],
     ['ja', '日本語'],
     ['ko', '한국어'],
-    ['it', 'Italiano']
+    ['it', 'Italiano'],
+    ['pl', 'Polski']
   ];
   const RTL = { ar: true };
 
@@ -38,22 +39,21 @@
       'nav.main': 'MAIN', 'nav.about': 'ABOUT', 'nav.game': 'GAME', 'nav.code': 'CODE',
       'nav.lang': 'language',
       'index.welcome': 'welcome',
-      'index.tagline': 'computer engineer · game dev · researcher',
+      'index.tagline': 'computer engineer',
       'index.hint': 'click the water — it hears you',
       'index.nav.about': 'about me', 'index.nav.game': 'game', 'index.nav.code': 'code',
       'title.index': 'Muhammed Murad Chamaa',
       'about.title': 'About Me — Muhammed Murad Chamaa',
       'about.heading': 'about me',
-      'about.sub': 'computer engineer · game dev · researcher',
-      'about.sub2': 'usually here, after dark',
+      'about.sub': 'computer engineer',
+      'about.sub2': 'Gazi University, Ankara',
       'about.admin': 'for admin: this page reads',
       'about.admin2': '— to update it, run',
-      'about.note': "if you're reading this at 3am, we're the same kind of person — the build is either finished or it isn't, and either way you're still here.",
-      'about.caption': 'me, pretending to be awake',
-      'about.blurb': "Usually found between a compiler error and a coffee refill. If it's about games, quantum chips, or Linux, I'm already interested.",
+      'about.note': 'Most Original Software Award, TEKNOFEST 2025.',
+      'about.blurb': 'Focused on game development, machine learning and quantum chip design, working mainly in Linux environments.',
       'about.nophoto': 'no photo yet',
       'about.nophoto2': '— add one to _assets —',
-      'game.title': 'Games & Research — Muhammed Murad Chamaa',
+      'game.title': 'Games — Muhammed Murad Chamaa',
       'game.heading': 'GAME',
       'game.sub': 'arcade cabinet at dusk — the ping-pong table behind the cards never sleeps',
       'game.research': 'RESEARCH',
@@ -84,22 +84,21 @@
       'nav.main': 'ANA', 'nav.about': 'HAKKIMDA', 'nav.game': 'OYUN', 'nav.code': 'KOD',
       'nav.lang': 'dil',
       'index.welcome': 'merhaba',
-      'index.tagline': 'bilgisayar mühendisi · oyun geliştirici · araştırmacı',
+      'index.tagline': 'bilgisayar mühendisi',
       'index.hint': 'suya tıkla — seni duyar',
       'index.nav.about': 'hakkımda', 'index.nav.game': 'oyun', 'index.nav.code': 'kod',
       'title.index': 'Muhammed Murad Chamaa',
       'about.title': 'Hakkımda — Muhammed Murad Chamaa',
       'about.heading': 'hakkımda',
-      'about.sub': 'bilgisayar mühendisi · oyun geliştirici · araştırmacı',
-      'about.sub2': 'genelde buralarda, gece yarısından sonra',
+      'about.sub': 'bilgisayar mühendisi',
+      'about.sub2': 'Gazi Üniversitesi, Ankara',
       'about.admin': 'yönetici için: bu sayfa',
       'about.admin2': 'dosyasını okur, güncellemek için',
-      'about.note': 'bunu gece 3’te okuyorsan aynı türden insanlarız — derleme ya bitti ya bitmedi, ama sen hâlâ buradasın.',
-      'about.caption': 'ben, uyanık taklidi yaparken',
-      'about.blurb': 'Genelde bir derleyici hatasıyla bir kahve molası arasında bulunurum. Oyun, kuantum çipi veya Linux ise zaten ilgileniyorum.',
+      'about.note': 'TEKNOFEST 2025 En Özgün Yazılım Ödülü.',
+      'about.blurb': 'Oyun geliştirme, makine öğrenmesi ve kuantum çip tasarımına odaklanıyorum; ağırlıklı olarak Linux ortamında çalışıyorum.',
       'about.nophoto': 'henüz fotoğraf yok',
       'about.nophoto2': '— _assets klasörüne ekle —',
-      'game.title': 'Oyunlar ve Araştırma — Muhammed Murad Chamaa',
+      'game.title': 'Oyunlar — Muhammed Murad Chamaa',
       'game.heading': 'OYUN',
       'game.sub': 'alacakaranlıkta atari dolabı — kartların arkasındaki pinpon masası hiç uyumaz',
       'game.research': 'ARAŞTIRMA',
@@ -130,22 +129,21 @@
       'nav.main': '主页', 'nav.about': '关于', 'nav.game': '游戏', 'nav.code': '代码',
       'nav.lang': '语言',
       'index.welcome': '你好',
-      'index.tagline': '计算机工程师 · 游戏开发者 · 研究者',
+      'index.tagline': '计算机工程师',
       'index.hint': '点一下水面 —— 它能听见你',
       'index.nav.about': '关于我', 'index.nav.game': '游戏', 'index.nav.code': '代码',
       'title.index': 'Muhammed Murad Chamaa',
       'about.title': '关于我 — Muhammed Murad Chamaa',
       'about.heading': '关于我',
-      'about.sub': '计算机工程师 · 游戏开发者 · 研究者',
-      'about.sub2': '通常在这里，入夜之后',
+      'about.sub': '计算机工程师',
+      'about.sub2': '加济大学，安卡拉',
       'about.admin': '管理员：本页读取',
       'about.admin2': '如需更新请运行',
-      'about.note': '如果你在凌晨三点读到这句，我们大概是同一种人——构建要么完成了，要么还没，而你依然在这里。',
-      'about.caption': '我，假装还醒着',
-      'about.blurb': '通常出现在编译错误和续杯咖啡之间。只要是游戏、量子芯片或 Linux，我都有兴趣。',
+      'about.note': 'TEKNOFEST 2025 最具原创性软件奖。',
+      'about.blurb': '专注于游戏开发、机器学习和量子芯片设计，主要在 Linux 环境下工作。',
       'about.nophoto': '还没有照片',
       'about.nophoto2': '— 放到 _assets 里 —',
-      'game.title': '游戏与研究 — Muhammed Murad Chamaa',
+      'game.title': '游戏 — Muhammed Murad Chamaa',
       'game.heading': '游戏',
       'game.sub': '黄昏里的街机柜 —— 卡片后面的乒乓球桌从不休息',
       'game.research': '研究',
@@ -176,22 +174,21 @@
       'nav.main': 'मुख्य', 'nav.about': 'परिचय', 'nav.game': 'गेम', 'nav.code': 'कोड',
       'nav.lang': 'भाषा',
       'index.welcome': 'नमस्ते',
-      'index.tagline': 'कंप्यूटर इंजीनियर · गेम डेवलपर · शोधकर्ता',
+      'index.tagline': 'कंप्यूटर इंजीनियर',
       'index.hint': 'पानी पर क्लिक करें — यह सुनता है',
       'index.nav.about': 'मेरे बारे में', 'index.nav.game': 'गेम', 'index.nav.code': 'कोड',
       'title.index': 'Muhammed Murad Chamaa',
       'about.title': 'मेरे बारे में — Muhammed Murad Chamaa',
       'about.heading': 'मेरे बारे में',
-      'about.sub': 'कंप्यूटर इंजीनियर · गेम डेवलपर · शोधकर्ता',
-      'about.sub2': 'आमतौर पर यहीं, रात होने के बाद',
+      'about.sub': 'कंप्यूटर इंजीनियर',
+      'about.sub2': 'गाज़ी विश्वविद्यालय, अंकारा',
       'about.admin': 'एडमिन के लिए: यह पेज पढ़ता है',
       'about.admin2': 'अपडेट करने के लिए चलाएँ',
-      'about.note': 'अगर यह रात 3 बजे पढ़ रहे हैं, तो हम एक जैसे लोग हैं — बिल्ड पूरा हुआ हो या नहीं, आप अब भी यहीं हैं।',
-      'about.caption': 'मैं, जागा हुआ दिखाने की कोशिश में',
-      'about.blurb': 'आमतौर पर कंपाइल एरर और कॉफ़ी रीफ़िल के बीच मिलता हूँ। गेम, क्वांटम चिप या Linux हो तो दिलचस्पी पहले से है।',
+      'about.note': 'TEKNOFEST 2025 में सबसे मौलिक सॉफ़्टवेयर पुरस्कार।',
+      'about.blurb': 'गेम डेवलपमेंट, मशीन लर्निंग और क्वांटम चिप डिज़ाइन पर केंद्रित; मुख्य रूप से Linux परिवेश में कार्य।',
       'about.nophoto': 'अभी कोई फ़ोटो नहीं',
       'about.nophoto2': '— इसे _assets में डालें —',
-      'game.title': 'गेम और शोध — Muhammed Murad Chamaa',
+      'game.title': 'गेम — Muhammed Murad Chamaa',
       'game.heading': 'गेम',
       'game.sub': 'शाम की आर्केड कैबिनेट — कार्डों के पीछे की पिंग-पॉन्ग टेबल कभी नहीं सोती',
       'game.research': 'शोध',
@@ -222,22 +219,21 @@
       'nav.main': 'INICIO', 'nav.about': 'SOBRE MÍ', 'nav.game': 'JUEGOS', 'nav.code': 'CÓDIGO',
       'nav.lang': 'idioma',
       'index.welcome': 'hola',
-      'index.tagline': 'ingeniero informático · desarrollador de juegos · investigador',
+      'index.tagline': 'ingeniero informático',
       'index.hint': 'haz clic en el agua — te escucha',
       'index.nav.about': 'sobre mí', 'index.nav.game': 'juegos', 'index.nav.code': 'código',
       'title.index': 'Muhammed Murad Chamaa',
       'about.title': 'Sobre mí — Muhammed Murad Chamaa',
       'about.heading': 'sobre mí',
-      'about.sub': 'ingeniero informático · desarrollador de juegos · investigador',
-      'about.sub2': 'normalmente por aquí, después del anochecer',
+      'about.sub': 'ingeniero informático',
+      'about.sub2': 'Universidad Gazi, Ankara',
       'about.admin': 'para el admin: esta página lee',
       'about.admin2': '— para actualizarla, ejecuta',
-      'about.note': 'si estás leyendo esto a las 3 de la mañana, somos el mismo tipo de persona — la compilación terminó o no, y de todos modos sigues aquí.',
-      'about.caption': 'yo, fingiendo estar despierto',
-      'about.blurb': 'Normalmente entre un error de compilación y otra taza de café. Si es de juegos, chips cuánticos o Linux, ya me interesa.',
+      'about.note': 'Premio al Software Más Original, TEKNOFEST 2025.',
+      'about.blurb': 'Especializado en desarrollo de juegos, aprendizaje automático y diseño de chips cuánticos, principalmente en entornos Linux.',
       'about.nophoto': 'aún no hay foto',
       'about.nophoto2': '— añade una en _assets —',
-      'game.title': 'Juegos e investigación — Muhammed Murad Chamaa',
+      'game.title': 'Juegos — Muhammed Murad Chamaa',
       'game.heading': 'JUEGOS',
       'game.sub': 'máquina arcade al atardecer — la mesa de ping-pong tras las tarjetas nunca duerme',
       'game.research': 'INVESTIGACIÓN',
@@ -268,22 +264,21 @@
       'nav.main': 'ACCUEIL', 'nav.about': 'À PROPOS', 'nav.game': 'JEUX', 'nav.code': 'CODE',
       'nav.lang': 'langue',
       'index.welcome': 'bonjour',
-      'index.tagline': 'ingénieur informatique · développeur de jeux · chercheur',
+      'index.tagline': 'ingénieur informatique',
       'index.hint': "clique sur l'eau — elle t'entend",
       'index.nav.about': 'à propos', 'index.nav.game': 'jeux', 'index.nav.code': 'code',
       'title.index': 'Muhammed Murad Chamaa',
       'about.title': 'À propos — Muhammed Murad Chamaa',
       'about.heading': 'à propos',
-      'about.sub': 'ingénieur informatique · développeur de jeux · chercheur',
-      'about.sub2': 'souvent ici, après la tombée du jour',
+      'about.sub': 'ingénieur informatique',
+      'about.sub2': 'Université Gazi, Ankara',
       'about.admin': "pour l'admin : cette page lit",
       'about.admin2': '— pour la mettre à jour, lance',
-      'about.note': "si tu lis ça à 3 h du matin, on est du même genre — le build est fini ou pas, et tu es toujours là.",
-      'about.caption': 'moi, faisant semblant d’être réveillé',
-      'about.blurb': "Souvent entre une erreur de compilation et un café. Si c'est jeux, puces quantiques ou Linux, ça m'intéresse déjà.",
+      'about.note': 'Prix du logiciel le plus original, TEKNOFEST 2025.',
+      'about.blurb': 'Spécialisation en développement de jeux, apprentissage automatique et conception de puces quantiques, principalement sous Linux.',
       'about.nophoto': 'pas encore de photo',
       'about.nophoto2': '— ajoute-la dans _assets —',
-      'game.title': 'Jeux et recherche — Muhammed Murad Chamaa',
+      'game.title': 'Jeux — Muhammed Murad Chamaa',
       'game.heading': 'JEUX',
       'game.sub': "borne d'arcade au crépuscule — la table de ping-pong derrière les cartes ne dort jamais",
       'game.research': 'RECHERCHE',
@@ -314,22 +309,21 @@
       'nav.main': 'الرئيسية', 'nav.about': 'نبذة', 'nav.game': 'ألعاب', 'nav.code': 'كود',
       'nav.lang': 'اللغة',
       'index.welcome': 'أهلاً',
-      'index.tagline': 'مهندس حاسوب · مطوّر ألعاب · باحث',
+      'index.tagline': 'مهندس حاسوب',
       'index.hint': 'انقر على الماء — إنه يسمعك',
       'index.nav.about': 'نبذة عني', 'index.nav.game': 'ألعاب', 'index.nav.code': 'كود',
       'title.index': 'Muhammed Murad Chamaa',
       'about.title': 'نبذة عني — Muhammed Murad Chamaa',
       'about.heading': 'نبذة عني',
-      'about.sub': 'مهندس حاسوب · مطوّر ألعاب · باحث',
-      'about.sub2': 'عادةً هنا، بعد حلول الظلام',
+      'about.sub': 'مهندس حاسوب',
+      'about.sub2': 'جامعة غازي، أنقرة',
       'about.admin': 'للمشرف: هذه الصفحة تقرأ',
       'about.admin2': 'لتحديثها شغّل',
-      'about.note': 'إن كنت تقرأ هذا في الثالثة فجراً، فنحن من النوع نفسه — البناء انتهى أو لم ينتهِ، وأنت ما زلت هنا.',
-      'about.caption': 'أنا، أتظاهر بأنني مستيقظ',
-      'about.blurb': 'عادةً ما أكون بين خطأ في الترجمة وفنجان قهوة آخر. إن كان الأمر عن الألعاب أو الرقائق الكمية أو لينكس، فأنا مهتم سلفاً.',
+      'about.note': 'جائزة البرمجية الأكثر أصالة، TEKNOFEST 2025.',
+      'about.blurb': 'أركّز على تطوير الألعاب وتعلّم الآلة وتصميم الرقائق الكمية، وأعمل أساساً في بيئة لينكس.',
       'about.nophoto': 'لا توجد صورة بعد',
       'about.nophoto2': '— أضف واحدة إلى _assets —',
-      'game.title': 'ألعاب وأبحاث — Muhammed Murad Chamaa',
+      'game.title': 'ألعاب — Muhammed Murad Chamaa',
       'game.heading': 'ألعاب',
       'game.sub': 'آلة أركيد عند الغروب — طاولة كرة الطاولة خلف البطاقات لا تنام أبداً',
       'game.research': 'أبحاث',
@@ -360,22 +354,21 @@
       'nav.main': 'প্রধান', 'nav.about': 'পরিচিতি', 'nav.game': 'গেম', 'nav.code': 'কোড',
       'nav.lang': 'ভাষা',
       'index.welcome': 'স্বাগতম',
-      'index.tagline': 'কম্পিউটার প্রকৌশলী · গেম ডেভেলপার · গবেষক',
+      'index.tagline': 'কম্পিউটার প্রকৌশলী',
       'index.hint': 'পানিতে ক্লিক করুন — এটি শোনে',
       'index.nav.about': 'আমার সম্পর্কে', 'index.nav.game': 'গেম', 'index.nav.code': 'কোড',
       'title.index': 'Muhammed Murad Chamaa',
       'about.title': 'আমার সম্পর্কে — Muhammed Murad Chamaa',
       'about.heading': 'আমার সম্পর্কে',
-      'about.sub': 'কম্পিউটার প্রকৌশলী · গেম ডেভেলপার · গবেষক',
-      'about.sub2': 'সাধারণত এখানেই, রাত নামার পরে',
+      'about.sub': 'কম্পিউটার প্রকৌশলী',
+      'about.sub2': 'গাজী বিশ্ববিদ্যালয়, আঙ্কারা',
       'about.admin': 'অ্যাডমিনের জন্য: এই পাতা পড়ে',
       'about.admin2': 'হালনাগাদ করতে চালান',
-      'about.note': 'রাত তিনটায় পড়লে বুঝবেন আমরা একই ধরনের মানুষ — বিল্ড শেষ হোক বা না হোক, আপনি এখনো এখানে।',
-      'about.caption': 'আমি, জেগে আছি বলে অভিনয় করছি',
-      'about.blurb': 'সাধারণত কম্পাইল এরর আর আরেক কাপ কফির মাঝখানে থাকি। গেম, কোয়ান্টাম চিপ বা লিনাক্স হলে আগ্রহ আগেই আছে।',
+      'about.note': 'TEKNOFEST 2025-এ সবচেয়ে মৌলিক সফটওয়্যার পুরস্কার।',
+      'about.blurb': 'গেম ডেভেলপমেন্ট, মেশিন লার্নিং ও কোয়ান্টাম চিপ ডিজাইনে মনোনিবেশ; প্রধানত লিনাক্স পরিবেশে কাজ।',
       'about.nophoto': 'এখনো ছবি নেই',
       'about.nophoto2': '— _assets-এ একটি যোগ করুন —',
-      'game.title': 'গেম ও গবেষণা — Muhammed Murad Chamaa',
+      'game.title': 'গেম — Muhammed Murad Chamaa',
       'game.heading': 'গেম',
       'game.sub': 'সন্ধ্যার আর্কেড কেবিনেট — কার্ডের পিছনের পিং-পং টেবিল কখনো ঘুমায় না',
       'game.research': 'গবেষণা',
@@ -406,22 +399,21 @@
       'nav.main': 'ГЛАВНАЯ', 'nav.about': 'ОБО МНЕ', 'nav.game': 'ИГРЫ', 'nav.code': 'КОД',
       'nav.lang': 'язык',
       'index.welcome': 'привет',
-      'index.tagline': 'инженер-программист · геймдизайнер · исследователь',
+      'index.tagline': 'инженер-программист',
       'index.hint': 'нажми на воду — она слышит',
       'index.nav.about': 'обо мне', 'index.nav.game': 'игры', 'index.nav.code': 'код',
       'title.index': 'Muhammed Murad Chamaa',
       'about.title': 'Обо мне — Muhammed Murad Chamaa',
       'about.heading': 'обо мне',
-      'about.sub': 'инженер-программист · геймдизайнер · исследователь',
-      'about.sub2': 'обычно здесь, после наступления темноты',
+      'about.sub': 'инженер-программист',
+      'about.sub2': 'Университет Гази, Анкара',
       'about.admin': 'для админа: эта страница читает',
       'about.admin2': '— чтобы обновить, запусти',
-      'about.note': 'если ты читаешь это в три ночи, мы одного поля ягоды — сборка завершилась или нет, а ты всё ещё здесь.',
-      'about.caption': 'я, делаю вид, что не сплю',
-      'about.blurb': 'Обычно меня можно найти между ошибкой компиляции и очередной чашкой кофе. Если речь об играх, квантовых чипах или Linux — мне уже интересно.',
+      'about.note': 'Награда за самое оригинальное ПО, TEKNOFEST 2025.',
+      'about.blurb': 'Разработка игр, машинное обучение и проектирование квантовых чипов, преимущественно в среде Linux.',
       'about.nophoto': 'фото пока нет',
       'about.nophoto2': '— добавь его в _assets —',
-      'game.title': 'Игры и исследования — Muhammed Murad Chamaa',
+      'game.title': 'Игры — Muhammed Murad Chamaa',
       'game.heading': 'ИГРЫ',
       'game.sub': 'аркадный автомат в сумерках — стол для пинг-понга за карточками никогда не спит',
       'game.research': 'ИССЛЕДОВАНИЯ',
@@ -452,22 +444,21 @@
       'nav.main': 'INÍCIO', 'nav.about': 'SOBRE', 'nav.game': 'JOGOS', 'nav.code': 'CÓDIGO',
       'nav.lang': 'idioma',
       'index.welcome': 'olá',
-      'index.tagline': 'engenheiro de computação · desenvolvedor de jogos · pesquisador',
+      'index.tagline': 'engenheiro de computação',
       'index.hint': 'clique na água — ela escuta',
       'index.nav.about': 'sobre mim', 'index.nav.game': 'jogos', 'index.nav.code': 'código',
       'title.index': 'Muhammed Murad Chamaa',
       'about.title': 'Sobre mim — Muhammed Murad Chamaa',
       'about.heading': 'sobre mim',
-      'about.sub': 'engenheiro de computação · desenvolvedor de jogos · pesquisador',
-      'about.sub2': 'normalmente por aqui, depois do anoitecer',
+      'about.sub': 'engenheiro de computação',
+      'about.sub2': 'Universidade Gazi, Ancara',
       'about.admin': 'para o admin: esta página lê',
       'about.admin2': '— para atualizá-la, execute',
-      'about.note': 'se você está lendo isto às 3 da manhã, somos o mesmo tipo de pessoa — o build terminou ou não, e você continua aqui.',
-      'about.caption': 'eu, fingindo estar acordado',
-      'about.blurb': 'Normalmente entre um erro de compilação e mais um café. Se for sobre jogos, chips quânticos ou Linux, já me interesso.',
+      'about.note': 'Prêmio de Software Mais Original, TEKNOFEST 2025.',
+      'about.blurb': 'Foco em desenvolvimento de jogos, aprendizado de máquina e projeto de chips quânticos, principalmente em ambiente Linux.',
       'about.nophoto': 'ainda sem foto',
       'about.nophoto2': '— adicione uma em _assets —',
-      'game.title': 'Jogos e pesquisa — Muhammed Murad Chamaa',
+      'game.title': 'Jogos — Muhammed Murad Chamaa',
       'game.heading': 'JOGOS',
       'game.sub': 'fliperama ao anoitecer — a mesa de ping-pong atrás dos cartões nunca dorme',
       'game.research': 'PESQUISA',
@@ -498,22 +489,21 @@
       'nav.main': 'UTAMA', 'nav.about': 'TENTANG', 'nav.game': 'GAME', 'nav.code': 'KODE',
       'nav.lang': 'bahasa',
       'index.welcome': 'halo',
-      'index.tagline': 'insinyur komputer · pengembang game · peneliti',
+      'index.tagline': 'insinyur komputer',
       'index.hint': 'klik airnya — ia mendengar',
       'index.nav.about': 'tentang saya', 'index.nav.game': 'game', 'index.nav.code': 'kode',
       'title.index': 'Muhammed Murad Chamaa',
       'about.title': 'Tentang Saya — Muhammed Murad Chamaa',
       'about.heading': 'tentang saya',
-      'about.sub': 'insinyur komputer · pengembang game · peneliti',
-      'about.sub2': 'biasanya di sini, setelah gelap',
+      'about.sub': 'insinyur komputer',
+      'about.sub2': 'Universitas Gazi, Ankara',
       'about.admin': 'untuk admin: halaman ini membaca',
       'about.admin2': '— untuk memperbaruinya, jalankan',
-      'about.note': 'kalau kamu membaca ini jam 3 pagi, kita orang yang sama — build-nya selesai atau belum, dan kamu masih di sini.',
-      'about.caption': 'aku, pura-pura masih bangun',
-      'about.blurb': 'Biasanya ada di antara error kompilasi dan isi ulang kopi. Kalau soal game, chip kuantum, atau Linux, aku sudah tertarik.',
+      'about.note': 'Penghargaan Perangkat Lunak Paling Orisinal, TEKNOFEST 2025.',
+      'about.blurb': 'Berfokus pada pengembangan game, pembelajaran mesin, dan desain chip kuantum, terutama di lingkungan Linux.',
       'about.nophoto': 'belum ada foto',
       'about.nophoto2': '— tambahkan ke _assets —',
-      'game.title': 'Game & Riset — Muhammed Murad Chamaa',
+      'game.title': 'Game — Muhammed Murad Chamaa',
       'game.heading': 'GAME',
       'game.sub': 'mesin arkade saat senja — meja ping-pong di balik kartu tidak pernah tidur',
       'game.research': 'RISET',
@@ -544,22 +534,21 @@
       'nav.main': 'START', 'nav.about': 'ÜBER MICH', 'nav.game': 'SPIELE', 'nav.code': 'CODE',
       'nav.lang': 'Sprache',
       'index.welcome': 'hallo',
-      'index.tagline': 'Informatikingenieur · Spieleentwickler · Forscher',
+      'index.tagline': 'Informatikingenieur',
       'index.hint': 'klick aufs Wasser — es hört dich',
       'index.nav.about': 'über mich', 'index.nav.game': 'spiele', 'index.nav.code': 'code',
       'title.index': 'Muhammed Murad Chamaa',
       'about.title': 'Über mich — Muhammed Murad Chamaa',
       'about.heading': 'über mich',
-      'about.sub': 'Informatikingenieur · Spieleentwickler · Forscher',
-      'about.sub2': 'meist hier, nach Einbruch der Dunkelheit',
+      'about.sub': 'Informatikingenieur',
+      'about.sub2': 'Gazi-Universität, Ankara',
       'about.admin': 'für den Admin: diese Seite liest',
       'about.admin2': '— zum Aktualisieren ausführen:',
-      'about.note': 'wenn du das um 3 Uhr nachts liest, sind wir derselbe Typ Mensch — der Build ist fertig oder nicht, und du bist immer noch hier.',
-      'about.caption': 'ich, tue so als wäre ich wach',
-      'about.blurb': 'Meist zwischen einem Compilerfehler und dem nächsten Kaffee zu finden. Bei Spielen, Quantenchips oder Linux bin ich sofort dabei.',
+      'about.note': 'Preis für die originellste Software, TEKNOFEST 2025.',
+      'about.blurb': 'Schwerpunkte: Spieleentwicklung, maschinelles Lernen und Quantenchip-Design, überwiegend unter Linux.',
       'about.nophoto': 'noch kein Foto',
       'about.nophoto2': '— eins in _assets ablegen —',
-      'game.title': 'Spiele & Forschung — Muhammed Murad Chamaa',
+      'game.title': 'Spiele — Muhammed Murad Chamaa',
       'game.heading': 'SPIELE',
       'game.sub': 'Spielhalle in der Dämmerung — der Tischtennistisch hinter den Karten schläft nie',
       'game.research': 'FORSCHUNG',
@@ -590,22 +579,21 @@
       'nav.main': 'ホーム', 'nav.about': '私について', 'nav.game': 'ゲーム', 'nav.code': 'コード',
       'nav.lang': '言語',
       'index.welcome': 'ようこそ',
-      'index.tagline': 'コンピュータエンジニア · ゲーム開発者 · 研究者',
+      'index.tagline': 'コンピュータエンジニア',
       'index.hint': '水面をクリック — 聞こえています',
       'index.nav.about': '私について', 'index.nav.game': 'ゲーム', 'index.nav.code': 'コード',
       'title.index': 'Muhammed Murad Chamaa',
       'about.title': '私について — Muhammed Murad Chamaa',
       'about.heading': '私について',
-      'about.sub': 'コンピュータエンジニア · ゲーム開発者 · 研究者',
-      'about.sub2': 'たいていここに、日が暮れてから',
+      'about.sub': 'コンピュータエンジニア',
+      'about.sub2': 'ガージ大学（アンカラ）',
       'about.admin': '管理者向け：このページは',
       'about.admin2': 'を読みます。更新するには',
-      'about.note': 'これを午前3時に読んでいるなら、私たちは同じ種類の人間です — ビルドが終わっていてもいなくても、あなたはまだここにいる。',
-      'about.caption': '起きているふりをしている私',
-      'about.blurb': 'たいていコンパイルエラーとコーヒーのおかわりの間にいます。ゲーム、量子チップ、Linux の話ならもう興味があります。',
+      'about.note': 'TEKNOFEST 2025 最優秀独創ソフトウェア賞。',
+      'about.blurb': 'ゲーム開発、機械学習、量子チップ設計に注力し、主に Linux 環境で開発しています。',
       'about.nophoto': '写真はまだありません',
       'about.nophoto2': '— _assets に追加してください —',
-      'game.title': 'ゲームと研究 — Muhammed Murad Chamaa',
+      'game.title': 'ゲーム — Muhammed Murad Chamaa',
       'game.heading': 'ゲーム',
       'game.sub': '夕暮れのアーケード筐体 — カードの後ろの卓球台は決して眠らない',
       'game.research': '研究',
@@ -636,22 +624,21 @@
       'nav.main': '메인', 'nav.about': '소개', 'nav.game': '게임', 'nav.code': '코드',
       'nav.lang': '언어',
       'index.welcome': '환영합니다',
-      'index.tagline': '컴퓨터 엔지니어 · 게임 개발자 · 연구자',
+      'index.tagline': '컴퓨터 엔지니어',
       'index.hint': '물을 클릭하세요 — 듣고 있어요',
       'index.nav.about': '소개', 'index.nav.game': '게임', 'index.nav.code': '코드',
       'title.index': 'Muhammed Murad Chamaa',
       'about.title': '소개 — Muhammed Murad Chamaa',
       'about.heading': '소개',
-      'about.sub': '컴퓨터 엔지니어 · 게임 개발자 · 연구자',
-      'about.sub2': '보통 여기, 해가 진 뒤에',
+      'about.sub': '컴퓨터 엔지니어',
+      'about.sub2': '가지 대학교, 앙카라',
       'about.admin': '관리자용: 이 페이지는',
       'about.admin2': '를 읽습니다. 갱신하려면',
-      'about.note': '새벽 3시에 이걸 읽고 있다면 우리는 같은 부류입니다 — 빌드가 끝났든 아니든, 당신은 아직 여기 있으니까.',
-      'about.caption': '깨어 있는 척하는 나',
-      'about.blurb': '보통 컴파일 오류와 커피 리필 사이에 있습니다. 게임, 양자 칩, 리눅스라면 이미 관심 있습니다.',
+      'about.note': 'TEKNOFEST 2025 가장 독창적인 소프트웨어상.',
+      'about.blurb': '게임 개발, 머신러닝, 양자 칩 설계에 집중하며 주로 Linux 환경에서 작업합니다.',
       'about.nophoto': '아직 사진이 없습니다',
       'about.nophoto2': '— _assets 에 추가하세요 —',
-      'game.title': '게임과 연구 — Muhammed Murad Chamaa',
+      'game.title': '게임 — Muhammed Murad Chamaa',
       'game.heading': '게임',
       'game.sub': '해질녘의 아케이드 캐비닛 — 카드 뒤의 탁구대는 결코 잠들지 않습니다',
       'game.research': '연구',
@@ -682,22 +669,21 @@
       'nav.main': 'HOME', 'nav.about': 'CHI SONO', 'nav.game': 'GIOCHI', 'nav.code': 'CODICE',
       'nav.lang': 'lingua',
       'index.welcome': 'ciao',
-      'index.tagline': 'ingegnere informatico · sviluppatore di giochi · ricercatore',
+      'index.tagline': 'ingegnere informatico',
       'index.hint': "clicca sull'acqua — ti sente",
       'index.nav.about': 'chi sono', 'index.nav.game': 'giochi', 'index.nav.code': 'codice',
       'title.index': 'Muhammed Murad Chamaa',
       'about.title': 'Chi sono — Muhammed Murad Chamaa',
       'about.heading': 'chi sono',
-      'about.sub': 'ingegnere informatico · sviluppatore di giochi · ricercatore',
-      'about.sub2': 'di solito qui, dopo il tramonto',
+      'about.sub': 'ingegnere informatico',
+      'about.sub2': 'Università Gazi, Ankara',
       'about.admin': "per l'admin: questa pagina legge",
       'about.admin2': '— per aggiornarla, esegui',
-      'about.note': 'se stai leggendo questo alle 3 di notte, siamo lo stesso tipo di persona — la build è finita o no, e tu sei ancora qui.',
-      'about.caption': 'io, che fingo di essere sveglio',
-      'about.blurb': 'Di solito tra un errore di compilazione e un caffè. Se si parla di giochi, chip quantistici o Linux, mi interessa già.',
+      'about.note': 'Premio per il software più originale, TEKNOFEST 2025.',
+      'about.blurb': 'Attività in sviluppo di giochi, apprendimento automatico e progettazione di chip quantistici, principalmente in ambiente Linux.',
       'about.nophoto': 'ancora nessuna foto',
       'about.nophoto2': '— aggiungine una in _assets —',
-      'game.title': 'Giochi e ricerca — Muhammed Murad Chamaa',
+      'game.title': 'Giochi — Muhammed Murad Chamaa',
       'game.heading': 'GIOCHI',
       'game.sub': 'cabinato arcade al crepuscolo — il tavolo da ping-pong dietro le schede non dorme mai',
       'game.research': 'RICERCA',
@@ -723,6 +709,56 @@
       'term.help.more': 'tutto è anche nelle righe del curriculum a destra →',
       'term.nosuchfile': 'file inesistente',
       'term.notfound': 'comando non trovato (prova'
+    },
+    pl: {
+      'nav.main': 'START',
+      'nav.about': 'O MNIE',
+      'nav.game': 'GRY',
+      'nav.code': 'KOD',
+      'nav.lang': 'język',
+      'index.welcome': 'witaj',
+      'index.tagline': 'inżynier informatyk',
+      'index.hint': 'kliknij wodę — słyszy cię',
+      'index.nav.about': 'o mnie',
+      'index.nav.game': 'gry',
+      'index.nav.code': 'kod',
+      'title.index': 'Muhammed Murad Chamaa',
+      'about.title': 'O mnie — Muhammed Murad Chamaa',
+      'about.heading': 'o mnie',
+      'about.sub': 'inżynier informatyk',
+      'about.sub2': 'Uniwersytet Gazi, Ankara',
+      'about.admin': 'dla administratora: ta strona czyta',
+      'about.admin2': '— aby ją zaktualizować, uruchom',
+      'about.note': 'Nagroda za najbardziej oryginalne oprogramowanie, TEKNOFEST 2025.',
+      'about.blurb': 'Tworzenie gier, uczenie maszynowe i projektowanie chipów kwantowych, głównie w środowisku Linux.',
+      'about.nophoto': 'brak zdjęcia',
+      'about.nophoto2': '— dodaj je do _assets —',
+      'game.title': 'Gry — Muhammed Murad Chamaa',
+      'game.heading': 'GRY',
+      'game.sub': 'automat o zmierzchu — stół do ping-ponga za kartami nigdy nie śpi',
+      'game.research': 'BADANIA',
+      'game.scroll': 'przewiń ↓ — stół gra dalej sam',
+      'game.artpending': 'grafika wkrótce',
+      'code.title': 'Kod — Muhammed Murad Chamaa',
+      'code.heading': 'KOD',
+      'code.sub': 'wiersze CV × mała powłoka — dobrze zna to repozytorium',
+      'code.placeholder': 'spróbuj: help',
+      'code.select': 'Wybierz pozycję. Albo wpisz',
+      'code.select2': 'w terminalu — dobrze się tu orientuje.',
+      'code.scrollcue': 'przewijany panel opisu — długie wpisy przewijają się w ramce',
+      'code.bar': 'murad@gazi:~/cv',
+      'term.booting': 'uruchamianie . . . ok',
+      'term.loading': 'wczytywanie CV . . . ok',
+      'term.loggedin': 'użytkownik murad zalogowany',
+      'term.help': 'dostępne polecenia:',
+      'term.help.ls': 'lista plików',
+      'term.help.cat': 'czytaj plik (np. cat resume.txt)',
+      'term.help.whoami': 'kto to jest',
+      'term.help.links': 'kontakt / profile',
+      'term.help.clear': 'wyczyść ekran',
+      'term.help.more': 'wszystko jest też w wierszach CV po prawej →',
+      'term.nosuchfile': 'nie ma takiego pliku',
+      'term.notfound': 'nie znaleziono polecenia (spróbuj'
     }
   };/*LANGEND*/
 
@@ -799,13 +835,64 @@
   }
 
   /* ── language selector in the nav ───────────────────────────────── */
+  /* A custom dropdown instead of a native <select>: the native list ignores
+     the site's palette and fonts. The menu lives in <body> (the nav has a
+     backdrop-filter, which would turn position:fixed into nav-relative). */
+  let pickerBtn = null, pickerMenu = null;
+
+  function nameOf(code) {
+    for (const [c, n] of LANGS) if (c === code) return n;
+    return code;
+  }
+
   function syncSelect() {
-    const sel = document.getElementById('lang-select');
-    if (sel) sel.value = lang;
+    if (!pickerBtn) return;
+    pickerBtn.querySelector('.lang-cur').textContent = nameOf(lang);
+    pickerBtn.setAttribute('aria-label', t('nav.lang') + ': ' + nameOf(lang));
+    pickerBtn.parentNode.setAttribute('title', t('nav.lang'));
+    pickerMenu.querySelectorAll('[role="option"]').forEach(li => {
+      const on = li.dataset.code === lang;
+      li.setAttribute('aria-selected', on ? 'true' : 'false');
+      li.classList.toggle('on', on);
+    });
+  }
+
+  function placeMenu() {
+    const r = pickerBtn.getBoundingClientRect();
+    const w = Math.min(308, window.innerWidth - 16);
+    const rtl = document.documentElement.dir === 'rtl';
+    let left = rtl ? r.left : r.right - w;
+    left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+    const top = r.bottom + 8;
+    pickerMenu.style.width = w + 'px';
+    pickerMenu.style.left = left + 'px';
+    pickerMenu.style.top = top + 'px';
+    pickerMenu.style.maxHeight = Math.max(160, window.innerHeight - top - 12) + 'px';
+  }
+
+  function openMenu() {
+    if (!pickerMenu.hidden) return;
+    pickerMenu.hidden = false;
+    pickerBtn.setAttribute('aria-expanded', 'true');
+    placeMenu();
+    const cur = pickerMenu.querySelector('.on') || pickerMenu.querySelector('[role="option"]');
+    cur.focus({ preventScroll: false });
+  }
+
+  function closeMenu(refocus) {
+    if (!pickerMenu || pickerMenu.hidden) return;
+    pickerMenu.hidden = true;
+    pickerBtn.setAttribute('aria-expanded', 'false');
+    if (refocus) pickerBtn.focus();
+  }
+
+  function pick(code) {
+    closeMenu(true);
+    if (code !== lang) setLang(code);
   }
 
   function injectSelect() {
-    if (document.getElementById('lang-select')) return;
+    if (document.querySelector('.lang-picker')) return;
 
     // index.html has no nav bar, so the picker floats in the corner there
     const host = document.querySelector('.site-nav');
@@ -820,30 +907,72 @@
   }
 
   function buildPicker(nav) {
-
-    const wrap = document.createElement('label');
+    const wrap = document.createElement('div');
     wrap.className = 'lang-picker';
-    wrap.setAttribute('title', t('nav.lang'));
 
-    const globe = document.createElement('span');
-    globe.className = 'lang-globe';
-    globe.setAttribute('aria-hidden', 'true');
-    globe.textContent = '\u25C7';                 // small diamond, fits the pixel look
-
-    const sel = document.createElement('select');
-    sel.id = 'lang-select';
-    sel.setAttribute('aria-label', t('nav.lang'));
-    for (const [code, name] of LANGS) {
-      const o = document.createElement('option');
-      o.value = code; o.textContent = name;
-      sel.appendChild(o);
-    }
-    sel.value = lang;
-    sel.addEventListener('change', () => setLang(sel.value));
-
-    wrap.appendChild(globe);
-    wrap.appendChild(sel);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'lang-btn';
+    btn.id = 'lang-select';
+    btn.setAttribute('aria-haspopup', 'listbox');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<span class="lang-globe" aria-hidden="true">◇</span>' +
+                    '<span class="lang-cur"></span>' +
+                    '<svg class="lang-chev" width="9" height="6" viewBox="0 0 9 6" aria-hidden="true">' +
+                    '<path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    wrap.appendChild(btn);
     nav.appendChild(wrap);
+
+    const menu = document.createElement('ul');
+    menu.className = 'lang-menu';
+    menu.setAttribute('role', 'listbox');
+    menu.hidden = true;
+    for (const [code, name] of LANGS) {
+      const li = document.createElement('li');
+      li.setAttribute('role', 'option');
+      li.tabIndex = -1;
+      li.dataset.code = code;
+      // each name in its own language/direction so every script renders right
+      li.innerHTML = '<span class="lang-name"></span><span class="lang-code"></span>';
+      const nm = li.querySelector('.lang-name');
+      nm.textContent = name;
+      nm.lang = code;
+      nm.dir = RTL[code] ? 'rtl' : 'ltr';
+      li.querySelector('.lang-code').textContent = code.toUpperCase();
+      li.addEventListener('click', () => pick(code));
+      menu.appendChild(li);
+    }
+    document.body.appendChild(menu);
+    pickerBtn = btn; pickerMenu = menu;
+
+    btn.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu(false)));
+    btn.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openMenu(); }
+    });
+    menu.addEventListener('keydown', e => {
+      const items = [...menu.querySelectorAll('[role="option"]')];
+      const i = items.indexOf(document.activeElement);
+      const go = n => { e.preventDefault(); items[(n + items.length) % items.length].focus(); };
+      if (e.key === 'ArrowDown') go(i + 1);
+      else if (e.key === 'ArrowUp') go(i - 1);
+      else if (e.key === 'Home') go(0);
+      else if (e.key === 'End') go(items.length - 1);
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (i >= 0) pick(items[i].dataset.code); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); }
+      else if (e.key === 'Tab') closeMenu(false);
+      else if (e.key.length === 1) {                      // type-ahead by first letter
+        const k = e.key.toLowerCase();
+        const hit = items.find((li, j) => j > i && li.textContent.toLowerCase().startsWith(k))
+                 || items.find(li => li.textContent.toLowerCase().startsWith(k));
+        if (hit) hit.focus();
+      }
+    });
+    document.addEventListener('pointerdown', e => {
+      if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) closeMenu(false);
+    });
+    window.addEventListener('resize', () => { if (!menu.hidden) placeMenu(); });
+    window.addEventListener('scroll', () => closeMenu(false), { passive: true });
+    syncSelect();
   }
 
   function boot() {

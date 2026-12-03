@@ -11,96 +11,124 @@
   <link rel="manifest" href="site.webmanifest"/>
   <meta name="theme-color" content="#1a130d"/>
   <style>
-    /* ── the one typeface: a handwritten TTF, self-hosted ────────────────
-       Shantell Sans covers Latin + Turkish + Cyrillic, so it serves every
-       European language in the picker. CJK / Arabic / Devanagari / Bengali
-       fall back to the system font (no single handwriting face covers
-       those scripts — that is a font-technology limit, not a choice). */
+    /* ── the one typeface: Fraunces (variable serif, self-hosted) ─────────
+       Covers Latin incl. Turkish and Vietnamese. It has NO Cyrillic, Greek,
+       Arabic, CJK, Devanagari or Bengali: those scripts fall back to
+       Georgia / the system serif, then the system font. */
     @font-face {
-      font-family: 'Site Hand';
-      src: url('assets/fonts/ShantellSans.ttf') format('truetype');
-      font-weight: 300 800;
+      font-family: 'Site Serif';
+      src: url('assets/fonts/Fraunces.ttf') format('truetype');
+      font-weight: 100 900;
       font-style: normal;
       font-display: swap;
     }
 
-    /* ── /code  — palette: amber phosphor terminal ── */
-    :root {
-      --pg-bg:      #0b0d08;
-      --pg-surface: #12140c;
-      --pg-border:  #4b4518;
-      --pg-accent:  #ffb000;
-      --pg-accent2: #ffd35c;
-      --pg-text:    #f0e2b6;
-      --pg-dim:     #7a6d3a;
-      --pg-glow:    rgba(255, 176, 0, .22);
-    }
+    /* ── /code — water palette comes from base.css ── */
 
     .wrap {
       position: relative;
       z-index: 1;
-      max-width: 1060px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 90px 24px 70px;
       display: grid;
-      grid-template-columns: 380px 1fr;
+      grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
       gap: 26px;
       align-items: start;
     }
 
-    /* ── left: fake linux terminal ── */
+    /* ── left: the little linux terminal (always left-to-right, even in RTL) ── */
     .terminal {
-      background: linear-gradient(180deg, #0c0e07, #080906);
-      border: 2px solid var(--pg-border);
-      box-shadow: 0 0 34px var(--pg-glow), 6px 6px 0 rgba(0,0,0,.6);
-      font-size: 19px;
+      direction: ltr;
+      display: flex;
+      flex-direction: column;
+      height: clamp(420px, calc(100vh - 130px), 640px);
+      background: rgba(7, 11, 17, .86);
+      border: 1px solid rgba(238, 230, 200, .14);
+      border-radius: 12px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px -20px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.05);
       overflow: hidden;
       position: sticky;
       top: 84px;
+      font: 13px/1.6 var(--font-term);
+      color: #d5dbe3;
     }
+    .terminal:focus-within { border-color: rgba(255, 193, 0, .38); }
     .terminal .bar {
-      display: flex; align-items: center; gap: 6px;
-      background: #1a1d10;
-      border-bottom: 2px solid var(--pg-border);
-      padding: 8px 12px;
-      font-family: var(--font-pixel);
-      font-size: 8px;
+      display: grid; grid-template-columns: 60px 1fr 60px; align-items: center;
+      background: rgba(255, 255, 255, .045);
+      border-bottom: 1px solid rgba(238, 230, 200, .09);
+      padding: 9px 14px;
+      font-size: 11.5px;
       color: var(--pg-dim);
     }
-    .terminal .bar i {
-      width: 10px; height: 10px; display: inline-block;
-    }
-    .terminal .bar i:nth-child(1) { background: #ff5f56; }
+    .terminal .bar .dots { display: flex; gap: 7px; }
+    .terminal .bar i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f56; }
     .terminal .bar i:nth-child(2) { background: #ffbd2e; }
     .terminal .bar i:nth-child(3) { background: #27c93f; }
+    .terminal .bar .title { text-align: center; }
 
     .term-out {
-      height: 260px;
-      overflow-y: auto;
-      padding: 12px 14px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      cursor: text;
-    }
-    .term-out .cmd { color: var(--pg-accent); }
-    .term-out .res { color: var(--pg-text); opacity: .85; }
-    .term-out .err { color: #d4754a; }
-    .term-out .dir { color: var(--pg-accent2); }
-
-    .term-input-row { display: flex; align-items: center; padding: 10px 14px; border-top: 1px solid var(--pg-border); }
-    .term-input-row .ps { color: var(--pg-accent); margin-right: 8px; white-space: nowrap; }
-    .term-input {
       flex: 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: var(--pg-accent2);
-      font-family: var(--font-mono);
-      font-size: 19px;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 16px;
+      cursor: text;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(238, 230, 200, .18) transparent;
+    }
+    .term-out > div { white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+    .term-out .echo { margin-top: 14px; }
+    .term-out .cmd { color: #fff3cf; }
+    .term-out .res { margin-top: 4px; }
+    .term-out .err { color: #ff8f6b; margin-top: 4px; }
+    .term-out .dir { color: #6fb7ff; font-weight: 700; }
+    .term-out .dim { color: var(--pg-dim); }
+    .term-out .key { color: var(--pg-accent); }
+    .term-out a { color: #8fd0ff; }
+    /* two columns that wrap inside their own cell, never back under the command */
+    .term-out .tbl { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 18px; white-space: normal; }
+    .term-out button.run {
+      font: inherit; color: var(--pg-accent); background: none; border: 0; padding: 0;
+      text-align: left; cursor: pointer;
+    }
+    .term-out button.run:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .term-out .ls { display: flex; flex-wrap: wrap; column-gap: 22px; white-space: normal; }
+    .term-out .ls button.run { color: #d5dbe3; }
+    .term-out .ls button.run.dir { color: #6fb7ff; }
+
+    .ps { white-space: nowrap; }
+    .ps .u { color: #6fe08a; font-weight: 700; }
+    .ps .w { color: #6fb7ff; font-weight: 700; }
+
+    .term-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
+    .term-chips button {
+      font: 11.5px var(--font-term); color: #b9c4d0; cursor: pointer;
+      background: rgba(255,255,255,.045); border: 1px solid rgba(238, 230, 200, .12);
+      border-radius: 999px; padding: 3px 11px;
+    }
+    .term-chips button:hover, .term-chips button:focus-visible { color: var(--pg-accent); border-color: rgba(255,193,0,.45); }
+
+    .term-input-row { display: flex; align-items: center; gap: 8px; padding: 11px 16px; border-top: 1px solid rgba(238, 230, 200, .09); background: rgba(255,255,255,.02); }
+    .terminal .term-input {
+      flex: 1; min-width: 0;
+      background: transparent; border: none; outline: none;
+      color: #fff3cf;
+      font: 13px var(--font-term);
       caret-color: var(--pg-accent);
     }
+    .terminal .term-input::placeholder { color: #66758a; }
 
     /* ── right: resume rows (icon + name), hyperlinked to desc ── */
+    .resume {
+      padding: 22px 26px 26px;
+      background: rgba(8, 13, 20, .5);
+      border: 1px solid rgba(238, 230, 200, .12);
+      border-radius: 14px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 40px -18px rgba(0,0,0,.7);
+    }
     .resume h2.section-title { margin-top: 0; }
     .rows { display: flex; flex-direction: column; gap: 10px; }
     /* resume rows: frameless — the pointer arrow marks the active one */
@@ -148,8 +176,10 @@
     /* desc panel (scrollable) */
     .desc-box {
       margin-top: 16px;
-      background: var(--pg-surface);
-      border: 2px solid var(--pg-border);
+      background: rgba(8, 13, 20, .56);
+      border: 1px solid rgba(238, 230, 200, .12);
+      border-radius: 12px;
+      backdrop-filter: blur(12px);
       padding: 18px 20px;
       max-height: 240px;
       overflow-y: auto;
@@ -166,13 +196,21 @@
 
     .scroll-cue { margin-top: 10px; font-size: 17px; color: var(--pg-dim); }
 
+    /* the column is as tall as the resume, so the sticky terminal stops there
+       instead of sliding over the research cards */
+    .term-col { align-self: stretch; min-width: 0; }
+    .research { grid-column: 1 / -1; min-width: 0; }
+    .research .group-title { margin-top: 8px; }
+
     @media (max-width: 860px) {
       .wrap { grid-template-columns: 1fr; }
-      .term-out { height: 200px; }
+      .terminal { position: relative; top: 0; height: 460px; }
     }
   </style>
 </head>
 <body>
+  <canvas id="bgCanvas" data-lamps="soft" aria-hidden="true"></canvas>
+
   <nav class="site-nav">
     <a class="brand" href="index.html"><img class="brand-mark" src="assets/img/mark.svg" alt=""/><span>MMURADC</span></a>
     <span class="spacer"></span>
@@ -184,14 +222,19 @@
 
   <main class="wrap">
     <!-- left column: the terminal -->
+    <div class="term-col">
     <div class="terminal">
-      <div class="bar"><i></i><i></i><i></i><span data-i18n="code.bar">murad@gazi:~/resume</span></div>
-      <div class="term-out" id="term-out"></div>
-      <div class="term-input-row">
-        <span class="ps">murad@gazi:~$</span>
-        <input class="term-input" id="term-input" autocomplete="off" spellcheck="false"
-               placeholder="try: help" data-i18n-attr="placeholder:code.placeholder"/>
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="title" data-i18n="code.bar">murad@gazi:~/resume</span></div>
+      <div class="term-out" id="term-out" role="log"></div>
+      <div class="term-chips" id="term-chips">
+        <button type="button">help</button><button type="button">ls</button><button type="button">whoami</button><button type="button">cat resume.txt</button><button type="button">links</button><button type="button">clear</button>
       </div>
+      <label class="term-input-row">
+        <span class="ps"><span class="u">murad@gazi</span>:<span class="w">~</span>$</span>
+        <input class="term-input" id="term-input" autocomplete="off" autocapitalize="off" spellcheck="false"
+               placeholder="try: help" data-i18n-attr="placeholder:code.placeholder"/>
+      </label>
+    </div>
     </div>
 
     <!-- right column: resume -->
@@ -204,16 +247,31 @@
       </div>
       <p class="scroll-cue" data-i18n="code.scrollcue">scrollable description panel — long entries scroll in their box</p>
     </section>
+
+    <section class="research">
+      <h2 class="group-title"><span data-i18n="game.research">RESEARCH</span> <span class="count" id="research-count"></span></h2>
+      <div class="grid" id="research-grid"></div>
+    </section>
   </main>
 
 <script src="assets/js/transitions.js"></script>
 <script src="assets/js/i18n.js"></script>
 <script src="assets/js/sfx.js"></script>
+<script src="assets/js/bg-webgl.js"></script>
 <script src="data.js"></script>
+<script src="assets/js/cards.js"></script>
 <script>
 (function () {
   'use strict';
   const D = window.SITE_DATA;
+
+  /* ── research cards ─────────────────────────────────────── */
+  const research = () => {
+    document.getElementById('research-grid').innerHTML = D.research.map(MMC_CARD).join('');
+    document.getElementById('research-count').textContent = '[' + D.research.length + ']';
+  };
+  research();
+  document.addEventListener('mmc:lang', research);
 
   /* ── resume rows ─────────────────────────────────────────── */
   const rowsEl = document.getElementById('resume-rows');
@@ -242,114 +300,141 @@
   const out  = document.getElementById('term-out');
   const inp  = document.getElementById('term-input');
 
+  const slug = n => n.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') + '.md';
   const FILES = {};        // fake filesystem built from real SITE_DATA
   FILES['about.txt']  = D.profile.description;
-  FILES['resume.txt'] = D.resume.map(r => `${r.period}  ${r.role} — ${r.org}`).join('\n');
-  D.games.forEach(g => (FILES['games/' + g.name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '.md'] = g.description));
-  D.research.forEach(g => (FILES['research/' + g.name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '.md'] = g.description));
+  FILES['resume.txt'] = '';                       // rendered as a timeline below
+  D.games.forEach(g => (FILES['games/' + slug(g.name)] = g.description));
+  D.research.forEach(g => (FILES['research/' + slug(g.name)] = g.description));
+  const COMMANDS = ['help', 'ls', 'cat', 'whoami', 'links', 'clear'];
 
   const T = (k) => (window.MMC_I18N ? MMC_I18N.t(k) : k);
-  const BOOT = () => `
- ██   ▚▚   ${T('term.booting')}
- ██   ▚▚   ${T('term.loading')}
- ██   ▚▚   ${T('term.loggedin')}
-`;
+  const sfx = n => { if (window.MMC_SFX) MMC_SFX.play(n); };
+  /* anything the visitor types is echoed back as text, never as markup */
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const runBtn = (cmd, label, cls) => `<button type="button" class="run ${cls || ''}" data-cmd="${esc(cmd)}">${esc(label)}</button>`;
+
   function print(html, cls) {
     const line = document.createElement('div');
     if (cls) line.className = cls;
     line.innerHTML = html;
     out.appendChild(line);
-    out.scrollTop = out.scrollHeight;
+    return line;
   }
-  const bootText = () => BOOT().replace(/ /g, '\u00a0');
-  print(bootText(), 'res');
-  const bootLine = out.firstChild;
-  document.addEventListener('mmc:lang', () => { bootLine.textContent = bootText(); });
+  const bootHTML = () => `${esc(T('term.booting'))}\n${esc(T('term.loading'))}\n${esc(T('term.loggedin'))}`;
+  const bootLine = print(bootHTML(), 'dim');
+  document.addEventListener('mmc:lang', () => { bootLine.innerHTML = bootHTML(); });
 
-  /* anything the visitor types is echoed back as text, never as markup */
-  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const table = rows => '<div class="tbl">' + rows.map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join('') + '</div>';
 
-  function ls() {
-    return ['about.txt', 'resume.txt', 'games/', 'research/',
-            D.links.GitHub.replace('https://', '') + '  <- links'];
+  function help() {
+    const rows = [['ls', 'ls'], ['cat FILE', 'cat resume.txt', 'cat'], ['whoami', 'whoami'], ['links', 'links'], ['clear', 'clear']]
+      .map(([label, cmd, key]) => [runBtn(cmd, label), esc(T('term.help.' + (key || cmd)))]);
+    print(esc(T('term.help')), 'res dim');
+    print(table(rows));
+    print(esc(T('term.help.more')), 'res dim');
   }
 
-  const HELP = () => `${T('term.help')}
-  ls            ${T('term.help.ls')}
-  cat FILE      ${T('term.help.cat')}
-  whoami        ${T('term.help.whoami')}
-  links         ${T('term.help.links')}
-  clear         ${T('term.help.clear')}
-${T('term.help.more')}`;
+  function list(dir) {
+    const names = dir
+      ? Object.keys(FILES).filter(f => f.startsWith(dir + '/')).map(f => f.slice(dir.length + 1))
+      : ['about.txt', 'resume.txt', 'games/', 'research/'];
+    const items = names.map(n => n.endsWith('/')
+      ? runBtn('ls ' + n.slice(0, -1), n, 'dir')
+      : runBtn('cat ' + (dir ? dir + '/' : '') + n, n));
+    print('<div class="ls">' + items.join('') + '</div>', 'res');
+  }
+
+  function cat(name) {
+    if (name === 'resume.txt') {
+      print(table(D.resume.map(r => [`<span class="dim">${esc(r.period)}</span>`,
+        `<span class="key">${esc(r.role)}</span><br/><span class="dim">${esc(r.org)}</span>`])), 'res');
+    } else print(esc(FILES[name]), 'res');
+  }
 
   function run(raw) {
     const line = raw.trim();
     if (!line) return;
-    print('<span class="dir">$</span> <span class="cmd">' + esc(line) + '</span>');
+    const echo = print(`<span class="ps"><span class="u">murad@gazi</span>:<span class="w">~</span>$</span> <span class="cmd">${esc(line)}</span>`, 'echo');
     const [cmd, ...args] = line.split(/\s+/);
-    const arg = args.join(' ');
+    const arg = args.join(' ').replace(/^\.\//, '').replace(/\/$/, '');
+    let sound = 'ok';
 
     switch (cmd) {
-      case 'help':    print(HELP(), 'res'); if (window.MMC_SFX) MMC_SFX.play('ok'); break;
-      case 'clear':   out.innerHTML = ''; if (window.MMC_SFX) MMC_SFX.play('clear'); break;
-      case 'whoami':  print(D.profile.name + ' — ' + D.profile.description, 'res'); if (window.MMC_SFX) MMC_SFX.play('ok'); break;
+      case 'help':   help(); break;
+      case 'clear':  out.innerHTML = ''; sfx('clear'); return;
+      case 'whoami':
+        print(`<span class="key">${esc(D.profile.name)}</span>\n${esc(D.profile.description)}`, 'res'); break;
       case 'links':
-        for (const [k, v] of Object.entries(D.links))
-          if (v && !v.includes('placeholder'))
-            print(`${k}: <a href="${v}" target="_blank" rel="noopener">${v}</a>`);
-        if (window.MMC_SFX) MMC_SFX.play('ok');
+        print(table(Object.entries(D.links)
+          .filter(([, v]) => v && !v.includes('placeholder'))
+          .map(([k, v]) => [`<span class="key">${esc(k)}</span>`,
+            `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v.replace(/^(https?:\/\/|mailto:)/, ''))}</a>`])), 'res');
         break;
       case 'ls':
-        print(ls().join('\n'), 'res'); if (window.MMC_SFX) MMC_SFX.play('ok'); break;
-      case 'cat': {
-        const f = FILES[arg];
-        if (f === undefined) { print(`cat: ${esc(arg || '<file>')}: ${T('term.nosuchfile')}`, 'err'); if (window.MMC_SFX) MMC_SFX.play('err'); }
-        else { print(f, 'res'); if (window.MMC_SFX) MMC_SFX.play('ok'); }
+        if (!arg || arg === 'games' || arg === 'research') list(arg);
+        else { print(`ls: ${esc(arg)}: ${esc(T('term.nosuchfile'))}`, 'err'); sound = 'err'; }
         break;
-      }
+      case 'cat':
+        if (Object.prototype.hasOwnProperty.call(FILES, arg)) cat(arg);
+        else { print(`cat: ${esc(arg || '<file>')}: ${esc(T('term.nosuchfile'))}`, 'err'); sound = 'err'; }
+        break;
       default:
-        print(`${esc(cmd)}: ${T('term.notfound')} <b>help</b>)`, 'err');
-        if (window.MMC_SFX) MMC_SFX.play('err');
+        print(`${esc(cmd)}: ${T('term.notfound')} <b>help</b>)`, 'err'); sound = 'err';
     }
+    sfx(sound);
+    /* show the command and the START of its output, even when it is long */
+    out.scrollTop += echo.getBoundingClientRect().top - out.getBoundingClientRect().top - 12;
   }
+
+  /* history (↑ ↓) and Tab completion */
+  const history = [];
+  let hi = 0;
+  function submit(line) {
+    if (line.trim()) history.push(line.trim());
+    hi = history.length;
+    run(line);
+  }
+  function complete(v) {
+    const m = v.match(/^(cat|ls)\s+(.*)$/);
+    const pool = m ? (m[1] === 'ls' ? ['games', 'research'] : Object.keys(FILES)) : COMMANDS;
+    const part = m ? m[2] : v;
+    const hits = pool.filter(c => c.startsWith(part));
+    if (!part && !m) return v;
+    if (!hits.length) return v;
+    let common = hits[0];
+    while (!hits.every(h => h.startsWith(common))) common = common.slice(0, -1);
+    return (m ? m[1] + ' ' : '') + common;
+  }
+
+  out.addEventListener('click', e => {
+    const b = e.target.closest('button.run');
+    if (b) submit(b.dataset.cmd);
+    else if (!e.target.closest('a') && !String(getSelection())) inp.focus({ preventScroll: true });
+  });
+  document.getElementById('term-chips').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) submit(b.textContent);
+  });
 
   inp.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { run(inp.value); inp.value = ''; }
-    else if (e.key.length === 1 && window.MMC_SFX) MMC_SFX.play('type');
+    if (e.key === 'Enter') { submit(inp.value); inp.value = ''; }
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      hi = Math.max(0, Math.min(history.length, hi + (e.key === 'ArrowUp' ? -1 : 1)));
+      inp.value = history[hi] || '';
+    } else if (e.key === 'Tab' && !e.shiftKey && inp.value) {
+      const next = complete(inp.value);
+      if (next !== inp.value) { e.preventDefault(); inp.value = next; }
+    } else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); out.innerHTML = ''; }
+    else if (e.key.length === 1) sfx('type');
   });
-  out.addEventListener('click', () => inp.focus());
 
-  /* ambient auto-typing when the user is idle: types help + a demo cat */
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const demo = ['help', 'cat resume.txt'];
-    let di = 0, ci = 0, paused = false, timer = 0;
-    /* the first sign of a visitor ends the demo and hands over an empty prompt */
-    const stopDemo = () => {
-      if (paused) return;
-      paused = true;
-      clearTimeout(timer);
-      inp.value = '';
-      inp.setAttribute('placeholder', T('code.placeholder'));
-    };
-    inp.addEventListener('focus', stopDemo);
-    addEventListener('keydown', stopDemo, true);
-
-    (function typeIdle() {
-      if (paused) return;
-      const s = demo[di % demo.length];
-      inp.setAttribute('placeholder', '');
-      inp.value = s.slice(0, ++ci);
-      if (ci >= s.length) {
-        timer = setTimeout(() => {
-          run(inp.value); inp.value = '';
-          ci = 0; di++;
-          typeIdle();
-        }, 1400);
-        return;
-      }
-      timer = setTimeout(typeIdle, 90 + Math.random() * 60);
-    })();
-  }
+  /* start with the help already on screen, so the shell explains itself */
+  help();
+  document.addEventListener('mmc:lang', () => {
+    if (!history.length) { while (bootLine.nextSibling) bootLine.nextSibling.remove(); help(); }
+  });
 })();
 </script>
 </body>

@@ -4,7 +4,7 @@ window.SITE_DATA = {
   "profile": {
     "name": "Muhammed Murad Chamaa",
     "thumbnail": "_assets/murad_profile_picture.jpg",
-    "description": "Computer engineer, Game developer, and Award-winning researcher. Third-year Computer Engineering student at Gazi University, Ankara (GPA 3.50/4.00). Building games, ML systems, and quantum experiments. Chairman of the Digital Game Design Society and member of the Ergenekon R&D Team.",
+    "description": "Computer engineer, game developer and award-winning researcher. Third-year Computer Engineering student at Gazi University, Ankara (GPA 3.50/4.00). Working on games, machine learning systems and quantum research. Chairman of the Digital Game Design Society and member of the Ergenekon R&D Team.",
     "technologies": [
       "Unity",
       "Godot",
@@ -18,21 +18,21 @@ window.SITE_DATA = {
       "Linux"
     ]
   },
-  "about_md": "## Hello, I'm Murad\n\nI build games and then I build the science behind the pixels.\n\nSince I could reach a keyboard I've been making games — now I do it seriously, in postgraduate mode... sort of.\n\n### Currently\n\n- Building a multiplayer physics-based platformer — sleep is negotiable, shipping is not\n- Learning superconducting quantum chip design for TEKNOFEST 2026. Transmon qubits: beautiful and terrifying in equal measure\n- Chairman of the Digital Game Design Society at Gazi University\n\n### Previously\n\n- Won the **Most Original Software Award** at TEKNOFEST 2025 with a 5G indoor positioning system (fingerprinting + multilateration + PyTorch/XGBoost)\n- Board member of the Ergenekon R&D Team and the Data Science Society\n\n### Tools & langs\n\nUnity 6, Godot 4, Python for everything ML.\n\nRunning [Arch](https://archlinux.org) and [Fedora](https://fedoraproject.org) — yes, both.\n\n**Languages:** Turkish (native), English (C1), Arabic (B1).",
+  "about_md": "## Hello, I'm Murad\n\nI am a computer engineering student at Gazi University working across game development, machine learning and quantum computing research.\n\nI have been developing games since an early age, and today I combine that experience with an engineering and research background.\n\n### Current focus\n\n- Developing a multiplayer, physics-based platformer\n- Designing superconducting quantum chips (transmon qubits) for TEKNOFEST 2026\n- Chairing the Digital Game Design Society at Gazi University\n\n### Experience & achievements\n\n- Received the **Most Original Software Award** at TEKNOFEST 2025 for a 5G indoor positioning system (fingerprinting + multilateration + PyTorch/XGBoost)\n- Served as a board member of the Ergenekon R&D Team and the Data Science Society\n\n### Technical skills\n\nGame development with Unity 6 and Godot 4; machine learning with Python.\n\nDaily use of [Arch](https://archlinux.org) and [Fedora](https://fedoraproject.org) Linux.\n\n**Languages:** Turkish (native), English (C1), Arabic (B1).",
   "resume": [
     {
       "role": "Game Developer (Indie)",
       "org": "Self / itch.io",
       "period": "2019 → now",
       "icon": "``",
-      "desc": "Shipped multiple 2D games in Godot and Unity, including World's Hardest Golf Game — live publicly, with players in the wild."
+      "desc": "Released multiple 2D games built with Godot and Unity, including the publicly available World's Hardest Golf Game."
     },
     {
       "role": "Chairman",
       "org": "Digital Game Design Society, Gazi University",
       "period": "2024 → now",
       "icon": "`Δ`",
-      "desc": "Leading a student society of game-makers: events, jams, and workshops, and keeping everyone shipping."
+      "desc": "Leading a student society of game developers: organising events, game jams and workshops, and supporting project delivery."
     },
     {
       "role": "Researcher & Chip Designer",

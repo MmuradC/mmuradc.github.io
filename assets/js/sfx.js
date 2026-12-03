@@ -4,7 +4,7 @@
 
    - AudioContext is created lazily inside the first real user gesture
      (pointer/key) — autoplay policy friendly.
-   - Global `[SND ON/OFF]` toggle injected into .site-nav, persisted in
+   - Global speaker-icon toggle injected into .site-nav, persisted in
      localStorage. Shortcut: M (ignored while typing in inputs).
    - Hover ticks & click blips are auto-bound via event delegation.
    - Other scripts call:
@@ -188,6 +188,8 @@
   }
 
   /* ── nav mute button + global delegation ─────────────────────────── */
+  const ICON_ON  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  const ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="m16 9 5 6M21 9l-5 6"/></svg>';
   function injectToggle() {
     const nav = document.querySelector('.site-nav');
     if (!nav || document.getElementById('sfx-toggle')) return;
@@ -195,13 +197,13 @@
     b.id = 'sfx-toggle';
     b.type = 'button';
     b.className = 'sfx-toggle' + (enabled ? '' : ' off');
-    b.textContent = enabled ? '[SND ON]' : '[SND OFF]';
+    b.innerHTML = enabled ? ICON_ON : ICON_OFF;
     b.title = 'toggle sound effects (M)';
     b.setAttribute('aria-pressed', String(enabled));
     b.setAttribute('aria-label', 'toggle sound effects');
     b.addEventListener('click', function () {
       const on = toggle();
-      b.textContent = on ? '[SND ON]' : '[SND OFF]';
+      b.innerHTML = on ? ICON_ON : ICON_OFF;
       b.classList.toggle('off', !on);
       b.setAttribute('aria-pressed', String(on));
       if (on) play('select');
@@ -244,7 +246,7 @@
   function syncButtons(on) {
     const b = document.getElementById('sfx-toggle');
     if (b) {
-      b.textContent = on ? '[SND ON]' : '[SND OFF]';
+      b.innerHTML = on ? ICON_ON : ICON_OFF;
       b.classList.toggle('off', !on);
       b.setAttribute('aria-pressed', String(on));
     }

@@ -59,16 +59,20 @@
     veil.className = 'hold';                 // opaque, no transition
     requestAnimationFrame(() => {
       requestAnimationFrame(() => { veil.className = 'out'; });
-      setTimeout(() => { veil.className = ''; }, IN_MS + 60);
     });
+    // outside rAF: the veil swallows clicks, so it must clear even if frames stall
+    setTimeout(() => { veil.className = ''; }, IN_MS + 60);
   }
 
   if (document.readyState === 'complete') fadeIn();
   else addEventListener('load', fadeIn);
 
+  let leaving = false;
+
   /* bfcache restore: play the fade-in again so back feels smooth */
   addEventListener('pageshow', e => {
     if (e.persisted) {
+      leaving = false;          // the frozen page remembers it was leaving
       arrivedByFade = true;
       fadeIn();
     }
@@ -87,7 +91,6 @@
     return true;
   }
 
-  let leaving = false;
   document.addEventListener('click', e => {
     if (e.defaultPrevented || e.button !== 0) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
