@@ -16,15 +16,23 @@
     body { background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, sans-serif; }
     a { color: inherit; }
     .box { max-width: 960px; margin: 0 auto; padding: 0 24px; }
-    header .box { display: flex; align-items: center; gap: 20px; padding-top: 18px; padding-bottom: 18px; font-size: 14px; }
-    header img { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); }
+    header { display: flex; align-items: center; gap: 24px; padding: 18px clamp(16px, 2.5vw, 36px); font-size: 14px; }
+    .mark { fill: var(--fg); background: oklch(0.19 0 0); border: 1px solid var(--line); flex: none; }
+    header .mark { width: 36px; height: 36px; border-radius: 10px; }
     header .grow { flex: 1; }
     header a { text-decoration: none; color: var(--soft); }
     header a:hover { color: var(--fg); }
     button { font: inherit; color: var(--fg); background: var(--fill); border: 0; border-radius: 10px; padding: 5px 12px; cursor: pointer; }
-    .hero { text-align: center; padding: 72px 0 40px; }
+    .hero { position: relative; text-align: center; padding: 56px 0 40px; }
+    .hero::before { content: ''; position: absolute; z-index: -1; inset: -80px -24px auto; height: 480px;
+      background: radial-gradient(closest-side, oklch(1 0 0 / .11), transparent); }
+    .hero .mark { width: clamp(96px, 16vw, 144px); height: auto; border-radius: 28%; box-shadow: 0 24px 70px -24px oklch(1 0 0 / .3); }
+    .tagline { font-size: clamp(22px, 3.4vw, 32px); font-weight: 500; letter-spacing: -.025em; line-height: 1.25; margin-bottom: 14px; }
+    main { isolation: isolate; }
+    /* on a phone the big name right below says it already */
+    @media (max-width: 520px) { header { gap: 16px; } header b { font-size: 0; } }
     .pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; font-size: 13px; color: var(--soft); }
-    h1 { font-size: clamp(36px, 7vw, 68px); font-weight: 600; letter-spacing: -.045em; line-height: 1.05; margin: 22px auto 18px; max-width: 12em; }
+    h1 { font-size: clamp(42px, 8.2vw, 88px); font-weight: 700; letter-spacing: -.05em; line-height: 1; margin: 30px 0 18px; text-wrap: balance; }
     .hero p { color: var(--soft); max-width: 34em; margin: 0 auto; font-size: 18px; }
     .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
     .links a { border-radius: 10px; padding: 9px 18px; font-weight: 500; font-size: 15px; text-decoration: none; background: var(--fill); }
@@ -45,24 +53,26 @@
   </style>
 </head>
 <body>
-  <header><div class="box">
-    <img src="_assets/llama_cpp_integrations_logo.png" alt=""/>
-    <span class="grow">llama-cpp-integrations</span>
+  <header>
+    <svg class="mark" viewBox="0 0 320 320" aria-hidden="true"><path d="M179 58H285L247 117Q240 127 227 127H140Z"/><path d="M123 149Q133 135 150 135H237L156 263H62Z"/></svg>
+    <b class="grow">llama-cpp-integrations</b>
     <a href="#features" data-t="features">Features</a>
     <a href="#install" data-t="install">Install</a>
     <button type="button" id="lang" aria-label="Language">TR</button>
-  </div></header>
+  </header>
 
   <main class="box">
     <div class="hero">
-      <span class="pill" data-t="pill">Free · Open source · MIT</span>
-      <h1 data-t="title">An Expansion Pack for llama.cpp</h1>
+      <svg class="mark" viewBox="0 0 320 320" aria-hidden="true"><path d="M179 58H285L247 117Q240 127 227 127H140Z"/><path d="M123 149Q133 135 150 135H237L156 263H62Z"/></svg>
+      <h1>llama-cpp-<wbr/>integrations</h1>
+      <h2 class="tagline" data-t="title">An Expansion Pack for llama.cpp</h2>
       <p data-t="lead">It adds more to llama.cpp's web interface, especially for using models through their APIs, and still ships through llama-server.</p>
       <div class="links">
         <a class="main" href="https://github.com/MmuradC/llama-cpp-integrations" target="_blank" rel="noopener" data-t="github">View on GitHub</a>
         <a href="https://llama.app/" target="_blank" rel="noopener" data-t="about">About llama.cpp</a>
       </div>
       <div class="code"><pre>git clone https://github.com/MmuradC/llama-cpp-integrations.git</pre><button type="button" data-copy>Copy</button></div>
+      <p style="margin-top:22px"><span class="pill" data-t="pill">Free · Open source · MIT</span></p>
     </div>
 
     <section id="features">
