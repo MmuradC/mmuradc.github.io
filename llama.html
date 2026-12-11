@@ -52,12 +52,32 @@
     .card { border: 1px solid var(--line); border-radius: 18px; background: var(--card); padding: 18px 20px; }
     .card b { display: block; font-weight: 600; margin-bottom: 4px; }
     .card span, .note { color: var(--dim); font-size: 14.5px; }
-    .downloads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
-    .downloads a { display: block; text-decoration: none; text-align: center; border-radius: 14px; padding: 14px; background: oklch(0.922 0 0); color: oklch(0.205 0 0); }
-    .downloads a:hover { filter: brightness(1.1); }
-    .downloads b { display: block; font-weight: 600; font-size: 15px; }
-    .downloads span { font-size: 13px; opacity: .65; }
-    @media (max-width: 700px) { .downloads { grid-template-columns: minmax(0, 1fr); } }
+    #install { padding-top: 96px; text-align: center; }
+    #install h2 { font-size: clamp(36px, 5vw, 56px); font-weight: 700; letter-spacing: -.035em; line-height: 1.08; margin: 0; }
+    #install h2.second { font-size: clamp(28px, 3.4vw, 40px); margin-top: 96px; }
+    .sub { color: var(--dim); font-size: 19px; margin: 10px 0 40px; }
+    .small { color: var(--dim); font-size: 13.5px; margin-top: 18px; }
+    .small a { color: #2997ff; text-decoration: none; }
+    .small a:hover { text-decoration: underline; }
+    .oses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; max-width: 1040px; margin: 0 auto; }
+    .os { background: #161617; border-radius: 28px; padding: 40px 24px 32px; transition: transform .25s ease, background .25s ease; }
+    .os:hover { transform: translateY(-4px); background: #1d1d1f; }
+    .os svg { width: 48px; height: 48px; fill: var(--fg); }
+    .os svg .line { fill: none; stroke: var(--fg); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .os h3 { font-size: 24px; letter-spacing: -.02em; margin: 18px 0 2px; }
+    .os p { color: var(--dim); font-size: 14px; margin-bottom: 24px; }
+    .get { display: inline-block; background: #0071e3; color: #fff; border-radius: 999px; padding: 9px 26px; font-size: 15px; text-decoration: none; }
+    .get:hover { background: #0077ed; }
+    .segmented { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 2px; background: #1d1d1f; border-radius: 999px; padding: 4px; margin: 24px 0 20px; }
+    .segmented button { background: none; border-radius: 999px; padding: 7px 20px; font-size: 14px; color: var(--soft); }
+    .segmented button[aria-selected='true'] { background: #48484a; color: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.4); }
+    .term { max-width: 860px; margin: 0 auto; background: #161617; border-radius: 22px; padding: 18px 20px 20px; text-align: left; }
+    .dots { display: flex; gap: 8px; margin-bottom: 4px; }
+    .dots i { width: 12px; height: 12px; border-radius: 50%; background: #3a3a3c; }
+    .term .code { background: none; padding: 0; margin-top: 8px; }
+    .term .code[hidden] { display: none; }
+    .term .code button { border-radius: 999px; padding: 5px 14px; }
+    @media (max-width: 760px) { .oses { grid-template-columns: minmax(0, 1fr); } #install { padding-top: 64px; } }
     footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 24px 0 36px; color: var(--dim); font-size: 14px; }
   </style>
 </head>
@@ -100,24 +120,54 @@
 
     <section id="install">
       <h2 data-t="install">Install</h2>
-      <div class="downloads">
-        <a href="https://github.com/MmuradC/llama-cpp-integrations/releases/latest" target="_blank" rel="noopener" data-asset="windows-x86_64.zip"><b data-t="win">Download for Windows</b><span>x64 · .zip</span></a>
-        <a href="https://github.com/MmuradC/llama-cpp-integrations/releases/latest" target="_blank" rel="noopener" data-asset="macos-arm64.tar.gz"><b data-t="mac">Download for macOS</b><span>Apple silicon · .tar.gz</span></a>
-        <a href="https://github.com/MmuradC/llama-cpp-integrations/releases/latest" target="_blank" rel="noopener" data-asset="linux-x86_64.tar.gz"><b data-t="lin">Download for Linux</b><span>x86_64 · .tar.gz</span></a>
+      <p class="sub" data-t="installsub">Download it and run it. Or build it your way.</p>
+      <div class="oses">
+        <div class="os">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 11l15-2.4V23H7zM25 8.2L41 6v17H25zM7 25h15v14.4L7 37zM25 25h16v17l-16-2.2z"/></svg>
+          <h3>Windows</h3>
+          <p>x64 · .zip</p>
+          <a class="get" href="https://github.com/MmuradC/llama-cpp-integrations/releases/latest" target="_blank" rel="noopener" data-asset="windows-x86_64.zip" data-t="dl">Download</a>
+        </div>
+        <div class="os">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path class="line" d="M10 12h28v20H10zM4 37h40"/></svg>
+          <h3>macOS</h3>
+          <p>Apple silicon · .tar.gz</p>
+          <a class="get" href="https://github.com/MmuradC/llama-cpp-integrations/releases/latest" target="_blank" rel="noopener" data-asset="macos-arm64.tar.gz" data-t="dl">Download</a>
+        </div>
+        <div class="os">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path class="line" d="M6 9h36v30H6zM13 18l7 6-7 6M24 31h11"/></svg>
+          <h3>Linux</h3>
+          <p>x86_64 · .tar.gz</p>
+          <a class="get" href="https://github.com/MmuradC/llama-cpp-integrations/releases/latest" target="_blank" rel="noopener" data-asset="linux-x86_64.tar.gz" data-t="dl">Download</a>
+        </div>
       </div>
-      <p class="note" data-t="dlnote">Ready-made builds run on the CPU (Metal on macOS) and need Python 3.10 or newer.</p>
-      <h3>Arch Linux</h3>
-      <div class="code"><pre>git clone https://github.com/MmuradC/llama-cpp-integrations.git
+      <p class="small" data-t="dlnote">Ready-made builds run on the CPU (Metal on macOS) and need Python 3.10 or newer.</p>
+
+      <h2 class="second" data-t="build">Build from source</h2>
+      <div class="segmented" role="tablist">
+        <button type="button" role="tab" aria-selected="true" aria-controls="p-arch">Arch Linux</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="p-unix">Linux · macOS</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="p-win">Windows</button>
+      </div>
+      <div class="term">
+        <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="code" role="tabpanel" id="p-arch"><pre>git clone https://github.com/MmuradC/llama-cpp-integrations.git
 cd llama-cpp-integrations/packaging/aur
 makepkg -si</pre><button type="button" data-copy>Copy</button></div>
-      <h3 data-t="other">Linux and macOS, from source</h3>
-      <div class="code"><pre>git clone https://github.com/MmuradC/llama-cpp-integrations.git
+        <div class="code" role="tabpanel" id="p-unix" hidden><pre>git clone https://github.com/MmuradC/llama-cpp-integrations.git
 git clone https://github.com/ggml-org/llama.cpp.git
 git -C llama.cpp checkout d854d98bae598388ecea1ed84396587e5edc326d
 python3 llama-cpp-integrations/install.py llama.cpp --setup-backend
 cmake -S llama.cpp -B llama.cpp/build -DLLAMA_BUILD_UI=ON
 cmake --build llama.cpp/build --target llama-server -j</pre><button type="button" data-copy>Copy</button></div>
-      <p class="note" style="margin-top:14px"><span data-t="more">Windows, GPU builds and how to start it:</span>
+        <div class="code" role="tabpanel" id="p-win" hidden><pre>git clone https://github.com/MmuradC/llama-cpp-integrations.git
+git clone https://github.com/ggml-org/llama.cpp.git
+git -C llama.cpp checkout d854d98bae598388ecea1ed84396587e5edc326d
+python llama-cpp-integrations\install.py llama.cpp --setup-backend
+cmake -S llama.cpp -B llama.cpp\build -DLLAMA_BUILD_UI=ON
+cmake --build llama.cpp\build --config Release --target llama-server -j</pre><button type="button" data-copy>Copy</button></div>
+      </div>
+      <p class="small"><span data-t="more">GPU builds and how to start it:</span>
         <a href="https://github.com/MmuradC/llama-cpp-integrations/blob/main/docs/install.md" target="_blank" rel="noopener" data-t="guide">install guide</a></p>
     </section>
   </main>
@@ -140,9 +190,9 @@ cmake --build llama.cpp/build --target llama-server -j</pre><button type="button
       f6: 'Skill ve hafıza', d6: 'Skill ekleyin, düzenleyin, silin; model sohbetler arasında not tutar.',
       f7: 'Bölünmüş ekran', d7: 'İki sohbet yan yana.',
       f8: 'Ajan araçları', d8: 'İzin modları, görev planı kartı, arka plan işleri ve dosya geri alma.',
-      win: 'Windows için indir', mac: 'macOS için indir', lin: 'Linux için indir',
+      installsub: 'İndirip çalıştırın. Ya da kendiniz derleyin.', dl: 'İndir', build: 'Kaynaktan derleyin',
       dlnote: 'Hazır sürümler işlemcide çalışır (macOS’ta Metal) ve Python 3.10 ya da üstünü ister.',
-      other: 'Linux ve macOS, kaynaktan', more: 'Windows, GPU derlemesi ve çalıştırma:', guide: 'kurulum rehberi',
+      more: 'GPU derlemesi ve çalıştırma:', guide: 'kurulum rehberi',
       foot: "ggml yazarlarının llama.cpp'si üzerine kuruldu. Hazırlayan:"
     };
     const EN = { copy: 'Copy' };
@@ -164,6 +214,12 @@ cmake --build llama.cpp/build --target llama-server -j</pre><button type="button
         setTimeout(() => show(lang), 1200);
       })));
     if (navigator.language.startsWith('tr')) show('tr');
+
+    const tabs = document.querySelectorAll('[role=tab]');
+    tabs.forEach(tab => tab.addEventListener('click', () => tabs.forEach(other => {
+      other.setAttribute('aria-selected', other === tab);
+      document.getElementById(other.getAttribute('aria-controls')).hidden = other !== tab;
+    })));
 
     // file names carry the version, so ask GitHub for the latest ones;
     // until that answers, the buttons open the release page
