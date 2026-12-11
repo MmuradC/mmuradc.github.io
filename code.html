@@ -202,44 +202,6 @@
     .research { grid-column: 1 / -1; min-width: 0; }
     .research .group-title { margin-top: 8px; }
 
-    /* ── llama-cpp-integrations: the one block in llama.app's own look
-       (near-black, system sans, tight headings), left-to-right like its code ── */
-    .project { grid-column: 1 / -1; min-width: 0; }
-    .project .group-title { margin-top: 8px; }
-    .llx {
-      background: oklch(0.16 0 0);
-      color: oklch(0.985 0 0);
-      border: 1px solid oklch(1 0 0 / .1);
-      border-radius: 18px;
-      padding: clamp(22px, 4vw, 40px);
-      font: 15px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, sans-serif;
-      box-shadow: 0 24px 60px -24px rgba(0,0,0,.85);
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 28px 40px;
-    }
-    .llx-head { display: flex; align-items: center; gap: 12px; direction: ltr; }
-    .llx-head img { width: 52px; height: 52px; border-radius: 12px; border: 1px solid oklch(1 0 0 / .1); }
-    .llx-head span { color: oklch(0.708 0 0); font-size: 13px; font-family: var(--font-term); overflow-wrap: anywhere; }
-    .llx h3 { font-size: clamp(26px, 3.4vw, 38px); font-weight: 600; letter-spacing: -.035em; line-height: 1.1; margin: 18px 0 10px; }
-    .llx p { color: oklch(0.82 0 0); font-size: 15px; }
-    .llx-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-    .llx-links a { border-radius: 10px; padding: 8px 16px; font-weight: 500; text-decoration: none; }
-    .llx-links .main { background: oklch(0.922 0 0); color: oklch(0.205 0 0); }
-    .llx-links .alt { background: oklch(1 0 0 / .09); color: oklch(0.985 0 0); }
-    .llx-links a:hover { filter: brightness(1.15); }
-    .llx ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; align-content: start; }
-    .llx li { border: 1px solid oklch(1 0 0 / .1); border-radius: 10px; background: oklch(1 0 0 / .02); padding: 9px 12px; font-size: 14px; }
-    .llx-code {
-      grid-column: 1 / -1; direction: ltr; display: flex; align-items: center; gap: 12px;
-      background: oklch(1 0 0 / .06); border-radius: 10px; padding: 10px 12px 10px 16px;
-      font: 13px/1.5 var(--font-term);
-    }
-    .llx-code code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font: inherit; }
-    .llx-code b { color: #5ec8ff; font-weight: 400; }
-    .llx-code button { font: inherit; color: oklch(0.985 0 0); background: oklch(1 0 0 / .09); border: 0; border-radius: 8px; padding: 5px 12px; cursor: pointer; }
-    @media (max-width: 860px) { .llx { grid-template-columns: minmax(0, 1fr); } }
-
     @media (max-width: 860px) {
       .wrap { grid-template-columns: 1fr; }
       .terminal { position: relative; top: 0; height: 460px; }
@@ -286,35 +248,6 @@
       <p class="scroll-cue" data-i18n="code.scrollcue">scrollable description panel — long entries scroll in their box</p>
     </section>
 
-    <section class="project">
-      <h2 class="group-title"><span data-i18n="code.projects">PROJECTS</span></h2>
-      <article class="llx">
-        <div>
-          <div class="llx-head"><img src="_assets/llama_cpp_integrations_logo.png" alt=""/><span>llama-cpp-integrations</span></div>
-          <h3 data-i18n="llx.title">An Expansion Pack for llama.cpp</h3>
-          <p data-i18n="llx.text">It adds more to llama.cpp's web interface, especially for using models through their APIs, and still ships through llama-server.</p>
-          <div class="llx-links">
-            <a class="main" href="https://github.com/MmuradC/llama-cpp-integrations" target="_blank" rel="noopener" data-i18n="llx.github">View on GitHub</a>
-            <a class="alt" href="https://llama.app/" target="_blank" rel="noopener" data-i18n="llx.about">About llama.cpp</a>
-          </div>
-        </div>
-        <ul>
-          <li data-i18n="llx.f1">API providers</li>
-          <li data-i18n="llx.f2">Workspaces</li>
-          <li data-i18n="llx.f3">Side sections</li>
-          <li data-i18n="llx.f4">Device sync</li>
-          <li data-i18n="llx.f5">Notifications</li>
-          <li data-i18n="llx.f6">Skills and memory</li>
-          <li data-i18n="llx.f7">Split screen</li>
-          <li data-i18n="llx.f8">Agent permission modes</li>
-        </ul>
-        <div class="llx-code">
-          <code><b>git</b> clone https://github.com/MmuradC/llama-cpp-integrations.git</code>
-          <button type="button" id="llx-copy" data-i18n="llx.copy">Copy</button>
-        </div>
-      </article>
-    </section>
-
     <section class="research">
       <h2 class="group-title"><span data-i18n="game.research">RESEARCH</span> <span class="count" id="research-count"></span></h2>
       <div class="grid" id="research-grid"></div>
@@ -339,14 +272,6 @@
   };
   research();
   document.addEventListener('mmc:lang', research);
-
-  document.getElementById('llx-copy').addEventListener('click', e => {
-    const btn = e.currentTarget;
-    navigator.clipboard.writeText(btn.previousElementSibling.textContent).then(() => {
-      btn.textContent = '✓';
-      setTimeout(() => (btn.textContent = window.MMC_I18N ? MMC_I18N.t('llx.copy') : 'Copy'), 1200);
-    });
-  });
 
   /* ── resume rows ─────────────────────────────────────────── */
   const rowsEl = document.getElementById('resume-rows');

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>llama-cpp-integrations — An Expansion Pack for llama.cpp</title>
+  <meta name="description" content="An Expansion Pack for llama.cpp: API providers, workspaces, skills, device sync and more."/>
+  <meta name="theme-color" content="#0d0d0d"/>
+  <link rel="icon" href="_assets/llama_cpp_integrations_logo.png" type="image/png"/>
+  <style>
+    :root { --bg: oklch(0.16 0 0); --fg: oklch(0.985 0 0); --soft: oklch(0.78 0 0); --dim: oklch(0.65 0 0);
+            --line: oklch(1 0 0 / .1); --card: oklch(1 0 0 / .025); --fill: oklch(1 0 0 / .08);
+            --mono: ui-monospace, 'JetBrains Mono', 'Cascadia Mono', Menlo, Consolas, monospace; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, sans-serif; }
+    a { color: inherit; }
+    .box { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+    header .box { display: flex; align-items: center; gap: 20px; padding-top: 18px; padding-bottom: 18px; font-size: 14px; }
+    header img { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); }
+    header .grow { flex: 1; }
+    header a { text-decoration: none; color: var(--soft); }
+    header a:hover { color: var(--fg); }
+    button { font: inherit; color: var(--fg); background: var(--fill); border: 0; border-radius: 10px; padding: 5px 12px; cursor: pointer; }
+    .hero { text-align: center; padding: 72px 0 40px; }
+    .pill { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; font-size: 13px; color: var(--soft); }
+    h1 { font-size: clamp(36px, 7vw, 68px); font-weight: 600; letter-spacing: -.045em; line-height: 1.05; margin: 22px auto 18px; max-width: 12em; }
+    .hero p { color: var(--soft); max-width: 34em; margin: 0 auto; font-size: 18px; }
+    .links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .links a { border-radius: 10px; padding: 9px 18px; font-weight: 500; font-size: 15px; text-decoration: none; background: var(--fill); }
+    .links a.main { background: oklch(0.922 0 0); color: oklch(0.205 0 0); }
+    .links a:hover { filter: brightness(1.15); }
+    .code { display: flex; align-items: flex-start; gap: 12px; background: oklch(1 0 0 / .06); border-radius: 12px; padding: 12px 12px 12px 16px; margin-top: 12px; text-align: left; }
+    .code pre { flex: 1; min-width: 0; overflow-x: auto; font: 13px/1.7 var(--mono); padding-top: 3px; }
+    .code button { font-size: 13px; }
+    .hero .code { max-width: 640px; margin: 30px auto 0; }
+    section { padding: 40px 0 0; }
+    h2 { font-size: 28px; font-weight: 600; letter-spacing: -.03em; margin-bottom: 18px; }
+    h3 { font-size: 16px; font-weight: 600; margin: 22px 0 2px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .card { border: 1px solid var(--line); border-radius: 18px; background: var(--card); padding: 18px 20px; }
+    .card b { display: block; font-weight: 600; margin-bottom: 4px; }
+    .card span, .note { color: var(--dim); font-size: 14.5px; }
+    footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 24px 0 36px; color: var(--dim); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header><div class="box">
+    <img src="_assets/llama_cpp_integrations_logo.png" alt=""/>
+    <span class="grow">llama-cpp-integrations</span>
+    <a href="#features" data-t="features">Features</a>
+    <a href="#install" data-t="install">Install</a>
+    <button type="button" id="lang" aria-label="Language">TR</button>
+  </div></header>
+
+  <main class="box">
+    <div class="hero">
+      <span class="pill" data-t="pill">Free · Open source · MIT</span>
+      <h1 data-t="title">An Expansion Pack for llama.cpp</h1>
+      <p data-t="lead">It adds more to llama.cpp's web interface, especially for using models through their APIs, and still ships through llama-server.</p>
+      <div class="links">
+        <a class="main" href="https://github.com/MmuradC/llama-cpp-integrations" target="_blank" rel="noopener" data-t="github">View on GitHub</a>
+        <a href="https://llama.app/" target="_blank" rel="noopener" data-t="about">About llama.cpp</a>
+      </div>
+      <div class="code"><pre>git clone https://github.com/MmuradC/llama-cpp-integrations.git</pre><button type="button" data-copy>Copy</button></div>
+    </div>
+
+    <section id="features">
+      <h2 data-t="features">Features</h2>
+      <div class="grid">
+        <div class="card"><b data-t="f1">API providers</b><span data-t="d1">Use remote models next to your local ones, and pin the ones you want.</span></div>
+        <div class="card"><b data-t="f2">Workspaces</b><span data-t="d2">Projects with their own instructions and memories, and incognito chats.</span></div>
+        <div class="card"><b data-t="f3">Side sections</b><span data-t="d3">Reasoning, running work and media beside the chat.</span></div>
+        <div class="card"><b data-t="f4">Device sync</b><span data-t="d4">Conversations and projects shared between your devices, and tools on remote machines.</span></div>
+        <div class="card"><b data-t="f5">Notifications</b><span data-t="d5">Know when a reply is ready or waits for you.</span></div>
+        <div class="card"><b data-t="f6">Skills and memory</b><span data-t="d6">Add, edit and delete skills; the model keeps notes between chats.</span></div>
+        <div class="card"><b data-t="f7">Split screen</b><span data-t="d7">Two chats side by side.</span></div>
+        <div class="card"><b data-t="f8">Agent tools</b><span data-t="d8">Permission modes, a task plan card, background jobs and file undo.</span></div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2 data-t="install">Install</h2>
+      <h3>Arch Linux</h3>
+      <div class="code"><pre>git clone https://github.com/MmuradC/llama-cpp-integrations.git
+cd llama-cpp-integrations/packaging/aur
+makepkg -si</pre><button type="button" data-copy>Copy</button></div>
+      <h3 data-t="other">Linux and macOS, from source</h3>
+      <div class="code"><pre>git clone https://github.com/MmuradC/llama-cpp-integrations.git
+git clone https://github.com/ggml-org/llama.cpp.git
+git -C llama.cpp checkout d854d98bae598388ecea1ed84396587e5edc326d
+python3 llama-cpp-integrations/install.py llama.cpp --setup-backend
+cmake -S llama.cpp -B llama.cpp/build -DLLAMA_BUILD_UI=ON
+cmake --build llama.cpp/build --target llama-server -j</pre><button type="button" data-copy>Copy</button></div>
+      <p class="note" style="margin-top:14px"><span data-t="more">Windows, GPU builds and how to start it:</span>
+        <a href="https://github.com/MmuradC/llama-cpp-integrations/blob/main/docs/install.md" target="_blank" rel="noopener" data-t="guide">install guide</a></p>
+    </section>
+  </main>
+
+  <footer><div class="box">
+    <span data-t="foot">Built on llama.cpp by the ggml authors. Made by</span> <a href="index.html">Muhammed Murad Chamaa</a>.
+  </div></footer>
+
+  <script>
+    const TR = {
+      features: 'Özellikler', install: 'Kurulum', pill: 'Ücretsiz · Açık kaynak · MIT',
+      title: 'llama.cpp için bir genişletme paketi',
+      lead: "llama.cpp'nin web arayüzüne yeni özellikler ekler, özellikle modelleri API'leri üzerinden kullanmak için; yine llama-server ile çalışır.",
+      github: "GitHub'da gör", about: 'llama.cpp hakkında', copy: 'Kopyala',
+      f1: 'API sağlayıcıları', d1: 'Uzak modelleri yerel modellerinizin yanında kullanın, istediklerinizi sabitleyin.',
+      f2: 'Çalışma alanları', d2: 'Kendi talimatları ve hafızası olan projeler, gizli sohbetler.',
+      f3: 'Yan bölümler', d3: 'Düşünme, süren işler ve medya sohbetin yanında.',
+      f4: 'Cihaz eşitleme', d4: 'Sohbetler ve projeler cihazlarınız arasında paylaşılır, araçlar uzak makinelerde çalışır.',
+      f5: 'Bildirimler', d5: 'Yanıt hazır olunca ya da sizi bekleyince haberiniz olur.',
+      f6: 'Skill ve hafıza', d6: 'Skill ekleyin, düzenleyin, silin; model sohbetler arasında not tutar.',
+      f7: 'Bölünmüş ekran', d7: 'İki sohbet yan yana.',
+      f8: 'Ajan araçları', d8: 'İzin modları, görev planı kartı, arka plan işleri ve dosya geri alma.',
+      other: 'Linux ve macOS, kaynaktan', more: 'Windows, GPU derlemesi ve çalıştırma:', guide: 'kurulum rehberi',
+      foot: "ggml yazarlarının llama.cpp'si üzerine kuruldu. Hazırlayan:"
+    };
+    const EN = { copy: 'Copy' };
+    document.querySelectorAll('[data-t]').forEach(el => (EN[el.dataset.t] = el.textContent));
+    const langButton = document.getElementById('lang');
+    let lang = 'en';
+    function show(next) {
+      lang = next;
+      const pack = next === 'tr' ? TR : EN;
+      document.documentElement.lang = next;
+      document.querySelectorAll('[data-t]').forEach(el => (el.textContent = pack[el.dataset.t]));
+      document.querySelectorAll('[data-copy]').forEach(el => (el.textContent = pack.copy));
+      langButton.textContent = next === 'tr' ? 'EN' : 'TR';
+    }
+    langButton.addEventListener('click', () => show(lang === 'tr' ? 'en' : 'tr'));
+    document.querySelectorAll('[data-copy]').forEach(button => button.addEventListener('click', () =>
+      navigator.clipboard.writeText(button.previousElementSibling.textContent).then(() => {
+        button.textContent = '✓';
+        setTimeout(() => show(lang), 1200);
+      })));
+    if (navigator.language.startsWith('tr')) show('tr');
+  </script>
+</body>
+</html>
