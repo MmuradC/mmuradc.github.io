@@ -15,7 +15,7 @@
     html { scroll-behavior: smooth; }
     body { background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, Cantarell, sans-serif; }
     a { color: inherit; }
-    .box { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+    .box { max-width: 1320px; margin: 0 auto; padding: 0 clamp(16px, 2.5vw, 36px); }
     header { display: flex; align-items: center; gap: 24px; padding: 18px clamp(16px, 2.5vw, 36px); font-size: 14px; }
     .mark { fill: var(--fg); background: oklch(0.19 0 0); border: 1px solid var(--line); flex: none; }
     header .mark { width: 36px; height: 36px; border-radius: 10px; }
@@ -24,7 +24,7 @@
     header a:hover { color: var(--fg); }
     button { font: inherit; color: var(--fg); background: var(--fill); border: 0; border-radius: 10px; padding: 5px 12px; cursor: pointer; }
     .hero { position: relative; text-align: center; padding: 56px 0 40px; }
-    .hero::before { content: ''; position: absolute; z-index: -1; inset: -80px -24px auto; height: 480px;
+    .hero::before { content: ''; position: absolute; z-index: -1; inset: -80px -16px auto; height: 480px;
       background: radial-gradient(closest-side, oklch(1 0 0 / .11), transparent); }
     .hero .mark { width: clamp(96px, 16vw, 144px); height: auto; border-radius: 28%; box-shadow: 0 24px 70px -24px oklch(1 0 0 / .3); }
     .tagline { font-size: clamp(22px, 3.4vw, 32px); font-weight: 500; letter-spacing: -.025em; line-height: 1.25; margin-bottom: 14px; }
@@ -45,10 +45,19 @@
     section { padding: 40px 0 0; }
     h2 { font-size: 28px; font-weight: 600; letter-spacing: -.03em; margin-bottom: 18px; }
     h3 { font-size: 16px; font-weight: 600; margin: 22px 0 2px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    /* eight cards, always in full rows: 4+4, 2x4 or one column */
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .grid { grid-template-columns: minmax(0, 1fr); } }
     .card { border: 1px solid var(--line); border-radius: 18px; background: var(--card); padding: 18px 20px; }
     .card b { display: block; font-weight: 600; margin-bottom: 4px; }
     .card span, .note { color: var(--dim); font-size: 14.5px; }
+    .downloads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .downloads a { display: block; text-decoration: none; text-align: center; border-radius: 14px; padding: 14px; background: oklch(0.922 0 0); color: oklch(0.205 0 0); }
+    .downloads a:hover { filter: brightness(1.1); }
+    .downloads b { display: block; font-weight: 600; font-size: 15px; }
+    .downloads span { font-size: 13px; opacity: .65; }
+    @media (max-width: 700px) { .downloads { grid-template-columns: minmax(0, 1fr); } }
     footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 24px 0 36px; color: var(--dim); font-size: 14px; }
   </style>
 </head>
@@ -91,6 +100,12 @@
 
     <section id="install">
       <h2 data-t="install">Install</h2>
+      <div class="downloads">
+        <a href="https://github.com/MmuradC/llama-cpp-integrations/releases/latest" target="_blank" rel="noopener" data-asset="windows-x86_64.zip"><b data-t="win">Download for Windows</b><span>x64 · .zip</span></a>
+        <a href="https://github.com/MmuradC/llama-cpp-integrations/releases/latest" target="_blank" rel="noopener" data-asset="macos-arm64.tar.gz"><b data-t="mac">Download for macOS</b><span>Apple silicon · .tar.gz</span></a>
+        <a href="https://github.com/MmuradC/llama-cpp-integrations/releases/latest" target="_blank" rel="noopener" data-asset="linux-x86_64.tar.gz"><b data-t="lin">Download for Linux</b><span>x86_64 · .tar.gz</span></a>
+      </div>
+      <p class="note" data-t="dlnote">Ready-made builds run on the CPU (Metal on macOS) and need Python 3.10 or newer.</p>
       <h3>Arch Linux</h3>
       <div class="code"><pre>git clone https://github.com/MmuradC/llama-cpp-integrations.git
 cd llama-cpp-integrations/packaging/aur
@@ -125,6 +140,8 @@ cmake --build llama.cpp/build --target llama-server -j</pre><button type="button
       f6: 'Skill ve hafıza', d6: 'Skill ekleyin, düzenleyin, silin; model sohbetler arasında not tutar.',
       f7: 'Bölünmüş ekran', d7: 'İki sohbet yan yana.',
       f8: 'Ajan araçları', d8: 'İzin modları, görev planı kartı, arka plan işleri ve dosya geri alma.',
+      win: 'Windows için indir', mac: 'macOS için indir', lin: 'Linux için indir',
+      dlnote: 'Hazır sürümler işlemcide çalışır (macOS’ta Metal) ve Python 3.10 ya da üstünü ister.',
       other: 'Linux ve macOS, kaynaktan', more: 'Windows, GPU derlemesi ve çalıştırma:', guide: 'kurulum rehberi',
       foot: "ggml yazarlarının llama.cpp'si üzerine kuruldu. Hazırlayan:"
     };
@@ -147,6 +164,16 @@ cmake --build llama.cpp/build --target llama-server -j</pre><button type="button
         setTimeout(() => show(lang), 1200);
       })));
     if (navigator.language.startsWith('tr')) show('tr');
+
+    // file names carry the version, so ask GitHub for the latest ones;
+    // until that answers, the buttons open the release page
+    fetch('https://api.github.com/repos/MmuradC/llama-cpp-integrations/releases/latest')
+      .then(response => (response.ok ? response.json() : null))
+      .then(release => document.querySelectorAll('[data-asset]').forEach(link => {
+        const file = release?.assets.find(asset => asset.name.endsWith(link.dataset.asset));
+        if (file) link.href = file.browser_download_url;
+      }))
+      .catch(() => {});
   </script>
 </body>
 </html>
