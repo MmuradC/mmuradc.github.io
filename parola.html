@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parola oluşturucu</title>
+<style>
+  :root {
+    --bg: #f2f4f7;
+    --card: #ffffff;
+    --border: #e2e6ec;
+    --ink: #1b1e27;
+    --ink-dim: #6b6f7a;
+    --accent: #3454d1;
+    --accent-dim: #eef0fb;
+    --weak: #b3453f;
+    --mid: #b98a2e;
+    --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12141a;
+      --card: #1b1e27;
+      --border: #2a2e3a;
+      --ink: #eef0f5;
+      --ink-dim: #8b8f9c;
+      --accent: #6e85f7;
+      --accent-dim: #23283f;
+      --weak: #d9736c;
+      --mid: #dcae5c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    font-family: var(--sans);
+    color: var(--ink);
+    padding: 24px;
+  }
+  .card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+  }
+  h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    margin: 0 0 20px;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+  }
+  .mode-toggle {
+    display: flex;
+    gap: 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 20px;
+  }
+  .mode-toggle button {
+    flex: 1;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-dim);
+    padding: 8px;
+    border-radius: 7px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .mode-toggle button.active {
+    background: var(--card);
+    border-color: var(--border);
+    color: var(--ink);
+  }
+  .mode-toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .output-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 22px;
+  }
+  #pw-output {
+    flex: 1;
+    font-family: var(--mono);
+    font-size: 16px;
+    word-break: break-all;
+    line-height: 1.4;
+  }
+  button {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 8px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:hover { background: var(--accent-dim); border-color: var(--accent); }
+  button:active { transform: scale(0.97); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .control-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .control-row label {
+    font-size: 13px;
+    color: var(--ink-dim);
+    min-width: 76px;
+  }
+  input[type="range"] { flex: 1; accent-color: var(--accent); }
+  input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .control-row output {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 22px;
+    text-align: right;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .options label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  input[type="checkbox"] { accent-color: var(--accent); }
+  .footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+  .meter-block { flex: 1; }
+  .meter-bar {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 6px;
+  }
+  .meter-seg {
+    height: 4px;
+    flex: 1;
+    border-radius: 2px;
+    background: var(--border);
+  }
+  .meter-seg.on { background: var(--seg-color, var(--accent)); }
+  #strength-label {
+    font-size: 12px;
+    color: var(--ink-dim);
+    font-family: var(--mono);
+  }
+  .note {
+    font-size: 12px;
+    color: var(--ink-dim);
+    margin: 0 0 18px;
+    line-height: 1.6;
+  }
+  .note.bottom { margin: 18px 0 0; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Parola oluşturucu</h1>
+
+    <div class="mode-toggle" role="group" aria-label="Oluşturma modu">
+      <button id="mode-char" class="active" aria-pressed="true" onclick="setMode('char')">Karakter modu</button>
+      <button id="mode-word" aria-pressed="false" onclick="setMode('word')">Kelime modu</button>
+    </div>
+
+    <div class="output-row">
+      <span id="pw-output">-</span>
+      <button id="copy-btn" onclick="copyPassword()">Kopyala</button>
+    </div>
+
+    <div id="char-controls">
+      <div class="control-row">
+        <label for="pw-length">Uzunluk</label>
+        <input type="range" id="pw-length" min="8" max="32" value="16" step="1" oninput="onLengthChange(this.value)">
+        <output id="length-out">16</output>
+      </div>
+      <div class="options">
+        <label><input type="checkbox" id="opt-upper" checked onchange="regenerate()"> Büyük harf (A-Z)</label>
+        <label><input type="checkbox" id="opt-lower" checked onchange="regenerate()"> Küçük harf (a-z)</label>
+        <label><input type="checkbox" id="opt-number" checked onchange="regenerate()"> Rakamlar (0-9)</label>
+        <label><input type="checkbox" id="opt-symbol" checked onchange="regenerate()"> Semboller (!@#…)</label>
+      </div>
+    </div>
+
+    <div id="word-controls" hidden>
+      <div class="control-row">
+        <label for="word-count">Kelime sayısı</label>
+        <input type="range" id="word-count" min="3" max="8" value="6" step="1" oninput="onWordCountChange(this.value)">
+        <output id="word-count-out">6</output>
+      </div>
+      <p class="note">Türkçe diceware kelime listesinden (~6.800 kelime, diceware_tr kaynağından derlenip temizlenmiştir) kripto-güvenli rastgele seçim yapılır ve tire (-) ile birleştirilir. En az 5-6 kelime önerilir.</p>
+    </div>
+
+    <div class="footer-row">
+      <div class="meter-block">
+        <div class="meter-bar" id="meter-bar">
+          <div class="meter-seg"></div>
+          <div class="meter-seg"></div>
+          <div class="meter-seg"></div>
+          <div class="meter-seg"></div>
+        </div>
+        <span id="strength-label">-</span>
+      </div>
+      <button onclick="regenerate()">Yeniden oluştur</button>
+    </div>
+
+    <p class="note bottom">Kriptografik olarak güvenli rastgele sayı üretimi (crypto.getRandomValues) kullanılır — Math.random() değil. Üretilen parolayı bir parola yöneticisinde saklamanız önerilir.</p>
+  </div>
+
+<script>
+  const CHARSETS = {
+    upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+    lower: 'abcdefghijklmnopqrstuvwxyz',
+    number: '0123456789',
+    symbol: '!@#$%^&*()_+-=[]{}|;:,.<>?'
+  };
+
+  // Turkish diceware-style wordlist, cleaned (numeric and non-word entries removed)
+  const TR_WORDS = ["abajur", "abanmak", "abanoz", "abazaca", "abazan", "abc", "abd", "abdal", "abdest", "abece", "abes", "abide", "abis", "abiye", "abla", "ablak", "ablatya", "abluka", "abone", "abonman", "abramak", "abuhava", "abuk", "abur", "acaba", "acar", "acayip", "acele", "aceleci", "acemi", "acente", "acep", "acil", "acilen", "aciz", "acun", "acur", "ada", "adak", "adale", "adalet", "adam", "adamak", "adamot", "adap", "adapte", "aday", "adem", "adenit", "adet", "adil", "adisyon", "adliye", "adres", "aerobik", "afacan", "afak", "afal", "afat", "afazi", "aferin", "aferist", "afet", "affola", "afis", "afiyet", "aforizm", "aforoz", "afra", "afsun", "afyon", "afyonla", "agitato", "agora", "agreman", "agresif", "agu", "aha", "ahali", "ahar", "ahbap", "ahenk", "aheste", "ahfat", "ahi", "ahir", "ahiren", "ahiret", "ahit", "ahiz", "ahize", "ahlamak", "ahlat", "ahmak", "ahmetli", "ahraz", "ahret", "ahtapot", "ahu", "ahududu", "ahval", "aidat", "aidiyet", "aile", "ait", "ajan", "ajanda", "ajans", "ajur", "akademi", "akamber", "akar", "akarca", "akarlar", "akarsu", "akasma", "akasya", "akbaba", "akbakla", "akdeniz", "akdiken", "akdut", "akhisar", "akide", "akkavak", "akkefal", "akkor", "aklamak", "aklan", "akliyat", "akliye", "akmak", "akont", "akort", "akraba", "akran", "akrep", "akrobat", "akropol", "aks", "aksak", "aksakal", "aksam", "aksamak", "aksan", "aksaray", "aksata", "aksedir", "aksi", "aksilik", "aksine", "aksiyom", "aksiyon", "akson", "aktar", "aktif", "aktinit", "aktris", "akustik", "akut", "akvam", "akvarel", "akyuvar", "ala", "alabora", "alabros", "alacak", "alamana", "alan", "alarga", "alavere", "alay", "alaz", "alaza", "albatr", "albay", "albeni", "albinos", "aldehit", "alegori", "aleksi", "alem", "alemdar", "alenen", "alerji", "alerjik", "alesta", "alet", "alev", "aleyh", "alfa", "alfabe", "alfenit", "alg", "alil", "alim", "alivre", "alize", "alkali", "alkalik", "alkarna", "alkol", "alkolik", "allak", "allamak", "allegro", "almak", "almanak", "almanca", "almanya", "alo", "alp", "alpaka", "alpaks", "alperen", "alt", "altayca", "altes", "alto", "alveol", "alyans", "alyuvar", "ama", "amabile", "amade", "amal", "aman", "amazon", "ambar", "ambargo", "amber", "amberbu", "amblem", "amca", "amel", "amele", "ameliye", "amenna", "amerika", "ametal", "ametist", "amfi", "amfibi", "amfibol", "amfizem", "amfor", "amfora", "amigo", "amil", "amin", "amip", "amir", "amiral", "amitoz", "amiyane", "amma", "amonyak", "amonyum", "amorti", "amper", "ampir", "ampirik", "ampul", "amut", "amyant", "ana", "anadolu", "anadut", "anaerki", "anafor", "anagram", "anahtar", "analist", "analiz", "analoji", "ananas", "anapara", "anartri", "anason", "anatomi", "anayasa", "anayurt", "ancak", "andante", "andaval", "andezit", "anekdot", "anemi", "anemik", "anemon", "aneroit", "angarya", "angut", "animato", "animizm", "anjin", "anjiyo", "anket", "ankiloz", "anlak", "anlam", "anlamak", "anma", "anmak", "anne", "anofel", "anomali", "anonim", "anons", "anorak", "anormal", "anot", "ansefal", "ant", "antakya", "antalya", "antant", "anten", "anterit", "antet", "antidot", "antijen", "antik", "antika", "antikor", "antilop", "antimon", "antitez", "antrakt", "antre", "antrepo", "antrkot", "antrok", "anut", "anyon", "anzarot", "aort", "apak", "apalak", "apandis", "apar", "aparey", "aparkat", "aparmak", "apatit", "apaz", "apel", "apiko", "aplik", "aplike", "apolet", "aport", "apotr", "apre", "apse", "apsent", "apsis", "aptal", "ara", "araba", "araban", "arabesk", "arabist", "arak", "araka", "aramak", "aranje", "aranmak", "arapkir", "arapsun", "ararot", "arasta", "araz", "arazbar", "arazi", "arbalet", "arbede", "arda", "ardahan", "ardak", "ardiye", "arduaz", "arefe", "arena", "argali", "argo", "argon", "argonot", "arguvan", "aria", "arif", "arifane", "arife", "arioso", "aritmi", "aritmik", "ariya", "ariyet", "ariza", "ark", "arka", "arkaik", "arkaizm", "arkeen", "arkegon", "arkoz", "arktik", "arma", "armada", "armador", "armoni", "armonik", "armut", "armutlu", "armuz", "arnavut", "arnika", "aroma", "arp", "arpa", "arpej", "arsa", "arsenik", "arslan", "art", "arter", "arterit", "artist", "artmak", "artrit", "artroz", "aruz", "arya", "arz", "arziyat", "arzu", "asa", "asabiye", "asal", "asalak", "asalet", "asamble", "asap", "asar", "asbest", "asepsi", "ases", "asetat", "asetik", "aseton", "asfalt", "ashap", "asi", "aside", "asil", "asistan", "asit", "ask", "askarit", "asker", "asla", "aslan", "aslen", "asliye", "asma", "asmak", "asmolen", "asonans", "asorti", "asosyal", "aspirin", "aspur", "assai", "ast", "astar", "astarya", "astat", "astatin", "asude", "asuman", "ata", "atabek", "atabey", "ataerki", "atak", "atalet", "atamak", "ataman", "atari", "atavik", "atavizm", "ate", "ateh", "ateist", "ateizm", "aterina", "atfen", "ati", "atik", "atlamak", "atlas", "atlet", "atletik", "atmaca", "atmak", "atol", "atom", "atomal", "atomik", "atonal", "atropin", "attar", "aut", "aval", "avam", "avanak", "avans", "avanta", "avantaj", "avara", "avare", "avarya", "avaz", "avdet", "avene", "averaj", "avisto", "avize", "avlak", "avlamak", "avlu", "avokado", "avrasya", "avrat", "avret", "avrovil", "avukat", "avunmak", "avuntu", "avurt", "avutmak", "aya", "ayak", "ayakucu", "ayakyol", "ayal", "ayan", "ayandon", "ayar", "ayaz", "ayazma", "aybeay", "aydemir", "ayet", "ayin", "ayla", "aylak", "aylamak", "aymak", "ayna", "aynaz", "aynen", "ayniyat", "ayniyet", "ayol", "ayran", "aysberg", "aysfilt", "ayva", "ayvan", "ayvaz", "ayyar", "ayyuka", "aza", "azalmak", "azamet", "azap", "azar", "azat", "azdavay", "azim", "azimet", "aziz", "azize", "aziziye", "azmak", "azman", "aznavur", "azot", "baba", "babacan", "baca", "bacak", "bacanak", "badana", "badas", "badat", "bade", "badehu", "badem", "badema", "baderna", "badi", "badik", "badire", "bagaj", "baget", "baha", "bahane", "bahar", "baharat", "bahir", "bahis", "bahname", "bahri", "bahriye", "baht", "bahusus", "bakalit", "bakam", "bakan", "bakanak", "bakara", "bakaya", "baki", "bakir", "bakire", "bakiye", "bakkal", "bakkam", "bakla", "baklan", "baklava", "bakliye", "bakmak", "bakteri", "bal", "bala", "balaban", "balak", "balama", "balans", "balar", "balast", "balat", "balata", "balbal", "baldo", "bale", "balerin", "balet", "balgam", "balina", "balkan", "balkon", "balo", "balon", "balotaj", "baloz", "balsam", "balta", "balya", "balyos", "balyoz", "bam", "bambu", "bambul", "bamya", "banak", "banal", "bandaj", "bando", "bandrol", "bani", "bank", "banka", "banker", "banket", "bankiz", "banknot", "banko", "banmak", "bant", "banyo", "baobap", "bap", "bar", "baraj", "barak", "baraka", "baran", "barata", "barba", "barbar", "barbata", "barbut", "barda", "bardak", "barem", "baret", "barfiks", "bargam", "barhana", "bari", "barikat", "barit", "baritin", "bariton", "bariyer", "bariz", "bark", "barka", "barlam", "barmen", "baro", "barok", "baron", "barsam", "barut", "baryum", "bas", "basamak", "basarna", "basen", "basil", "basiret", "basit", "basket", "basma", "basmak", "basso", "bastika", "baston", "basur", "basya", "bat", "batak", "batar", "batarya", "bateri", "bati", "batik", "batmak", "batman", "battal", "batur", "batyal", "bav", "bavul", "bavyera", "bay", "bayan", "bayat", "bayburt", "bayi", "bayii", "baylan", "baymak", "bayrak", "bayram", "baysal", "baytar", "baz", "bazal", "bazalt", "bazen", "bazik", "bazit", "bazlama", "bazuka", "bebe", "bebek", "beceri", "becet", "becit", "bedahet", "bedava", "bedbaht", "bedbin", "beddua", "bedel", "beden", "bedenen", "bedhah", "bedir", "bednam", "begonya", "beher", "behey", "behre", "beis", "bej", "bek", "beka", "bekar", "bekas", "bekri", "bel", "belde", "belek", "belemek", "belemir", "belen", "belge", "belgi", "belgin", "belgit", "belik", "belirli", "belirti", "belit", "belki", "bellek", "belli", "bellik", "bemol", "ben", "bencil", "bendir", "benek", "bengi", "beniz", "benlik", "benmari", "bent", "benzen", "benzer", "benzin", "benzol", "beraat", "beraber", "berat", "berbat", "berber", "bere", "bereket", "bereli", "bergama", "berhane", "berhava", "beri", "beriki", "beril", "berjer", "berk", "bermuda", "berrak", "bertik", "bertmek", "berzah", "besalet", "besi", "besin", "beslek", "besleme", "besmele", "beste", "bet", "beta", "beter", "beti", "betik", "betim", "beton", "bevliye", "bevvap", "bey", "beyaban", "beyan", "beyanat", "beyaz", "beybaba", "beygir", "beyhude", "beyin", "beyinli", "beyit", "beyiye", "beylik", "beysbol", "beyyine", "beyzade", "bez", "beze", "bezek", "bezeli", "bezelye", "bezemek", "bezgin", "bezik", "bezir", "bezmek", "biber", "biberon", "biblo", "bici", "bicili", "bidayet", "bide", "bidon", "biftek", "bigudi", "bikini", "bikir", "bildik", "bildiri", "bile", "bilecik", "bilek", "bilemek", "bilet", "bilezik", "bilfarz", "bilfiil", "bilge", "bilgi", "bilgin", "bili", "bilim", "bilmece", "bilmek", "bilsat", "bilumum", "bilye", "bilyon", "bin", "bina", "binaen", "binek", "binici", "binit", "binlik", "binmek", "bir", "bira", "birader", "biraz", "birbir", "birebir", "birecik", "birer", "birey", "biri", "biricik", "birikim", "birim", "birinci", "birisi", "birler", "birlik", "birsam", "bistro", "bisturi", "bit", "bitek", "bitelge", "bitevi", "bitey", "bitim", "bitirim", "bitki", "bitkin", "bitmek", "bitnik", "bittabi", "bitter", "biye", "biyel", "biyolog", "biyonik", "biyopsi", "biyotit", "biz", "bizimki", "bizmut", "bizon", "bizzat", "blender", "blok", "blokaj", "bloke", "bloknot", "boa", "bobin", "bobinaj", "boca", "boci", "bocuk", "bodrum", "bodur", "bohem", "bok", "boks", "boksit", "bol", "bolca", "bolero", "bolivya", "bolluk", "bom", "bomba", "bombe", "bombok", "bomboz", "bonbon", "boncuk", "bone", "bonfile", "bonjur", "bono", "bopstil", "bor", "bora", "boraks", "boran", "borani", "borasit", "borat", "borazan", "borda", "bordo", "bordro", "borik", "borina", "bornova", "bornoz", "borsa", "boru", "boslu", "bostan", "bot", "botanik", "boy", "boya", "boyabat", "boyamak", "boykot", "boylam", "boynuz", "boyun", "boyut", "boz", "boza", "bozca", "bozgun", "bozkurt", "bozlak", "bozmak", "bozrak", "boztepe", "bozuk", "bozum", "brahman", "branda", "bravo", "bre", "brezil", "brifing", "brik", "briket", "brizbiz", "brokar", "brokoli", "brom", "bronz", "buat", "bucak", "budak", "budala", "budamak", "budun", "buhar", "buhran", "buhur", "buji", "buket", "bukle", "buklet", "bukran", "bulada", "bulak", "bulamak", "buldok", "bulgari", "bulgu", "bulgur", "bullak", "bulmaca", "bulmak", "buluntu", "bulut", "bulvar", "bumbar", "bumbuz", "bunak", "bunama", "bunamak", "bungun", "bura", "burgu", "burhan", "burjuva", "burkmak", "burma", "burmak", "burnaz", "burs", "burtlak", "buru", "buruk", "burun", "burundi", "buse", "but", "butafor", "butik", "butlan", "buton", "buut", "buymak", "buyot", "buyruk", "buz", "buzhane", "buzuki", "buzul", "caba", "cabadan", "cadaloz", "cadde", "cafcaf", "cahil", "caiz", "caize", "caka", "cali", "calip", "cam", "camadan", "cambaz", "cami", "camia", "camit", "can", "canan", "canavar", "candan", "canfes", "canfeza", "cani", "canip", "car", "carcar", "carcur", "cari", "cariye", "cart", "carta", "casino", "casus", "cavlak", "caymak", "caz", "cazbant", "cazibe", "cazip", "cde", "cebbar", "cebe", "cebeci", "cebel", "cebeli", "ceberut", "cebin", "cebir", "cebire", "cebrail", "cebren", "cebriye", "cedit", "cedre", "cefa", "cehalet", "cehil", "cehit", "cehre", "cehri", "ceket", "celbe", "celep", "celi", "celil", "celp", "celse", "cemaat", "cemadat", "cemal", "cembiye", "cemil", "cemile", "cemiyet", "cemre", "cenabet", "cenah", "cenap", "cenaze", "cendere", "ceneviz", "cengel", "cenin", "cenk", "cennet", "cenup", "cep", "cephane", "cephe", "cepken", "cer", "cerahat", "cerbeze", "cereme", "ceren", "cereyan", "cerh", "ceride", "ceriha", "cerime", "cerrah", "cerrar", "cesamet", "cesaret", "ceset", "cesim", "ceste", "cesur", "cet", "cetvel", "cevaben", "cevahir", "cevap", "cevaz", "cevher", "cevir", "ceviz", "cevval", "ceza", "cezayir", "cezbe", "cezerye", "cezir", "cezire", "cezp", "cezve", "cibre", "cici", "cicik", "cicoz", "cidal", "cidar", "cidden", "cif", "cife", "cihan", "cihar", "cihat", "cihaz", "cihet", "cilasun", "cilban", "cilbent", "cildiye", "cilt", "cilve", "cim", "cima", "cimcime", "cimri", "cin", "cinas", "cinayet", "cinnet", "cins", "cinsel", "cip", "cips", "ciranta", "cirim", "cirit", "ciro", "cisim", "cismen", "civan", "civar", "civciv", "civelek", "ciyak", "cizye", "cokey", "conta", "cop", "corum", "cudam", "cukka", "cuma", "cumba", "cumbul", "cumhur", "cunda", "cungul", "cunta", "cup", "cura", "curcuna", "curnata", "curt", "dadaist", "dadaizm", "daha", "dahdah", "dahi", "dahil", "dahra", "daim", "daima", "dair", "daire", "dakik", "dakika", "daktilo", "dal", "dalak", "dalamak", "dalaman", "dalan", "dalfes", "dalga", "dalmak", "daluyku", "dalya", "dalyan", "dam", "dama", "damak", "damar", "damasko", "damat", "damga", "damla", "damper", "damping", "dan", "dana", "dandini", "dang", "daniska", "dank", "dans", "dantel", "dapdar", "dar", "dara", "daraban", "darbe", "darbuka", "darende", "darp", "dasit", "dasitan", "dastar", "datif", "dav", "dava", "davar", "davet", "davul", "davya", "dayak", "dayamak", "dayanak", "daz", "dazlak", "debagat", "debbe", "debboy", "debdebe", "debi", "debil", "deccal", "dede", "def", "defa", "defans", "defile", "defin", "define", "defne", "defo", "deforme", "defter", "deh", "deha", "dehalet", "dehliz", "dek", "dekadan", "dekan", "dekar", "dekolte", "dekont", "dekor", "dekore", "dekovil", "delecek", "delege", "delgi", "deli", "delik", "delil", "delk", "delmek", "delta", "dem", "demagog", "demek", "demet", "demin", "demir", "demirci", "demlik", "demode", "denaet", "denden", "denek", "deneme", "denemek", "denet", "denetim", "deney", "deneyim", "denge", "deniz", "denizat", "denizli", "denk", "denklem", "denli", "densiz", "depar", "depo", "depozit", "deprem", "derakap", "derbent", "derdest", "dere", "derece", "dereotu", "dergi", "deri", "derin", "derinti", "derk", "derman", "dermek", "dermit", "dernek", "ders", "dersiam", "dert", "dertop", "deruhte", "derun", "derya", "derz", "desen", "desibel", "desise", "despot", "dessas", "dest", "destan", "deste", "destek", "destur", "detant", "detay", "dev", "deva", "devam", "devasa", "deve", "deveran", "devim", "devinim", "devir", "devlet", "devran", "devre", "devren", "devrik", "devrim", "devriye", "deyi", "deyim", "deyyus", "dialkol", "diba", "dibace", "dibek", "didar", "didik", "didon", "difana", "difteri", "diftong", "dijital", "dik", "diken", "dikensi", "dikey", "dikgen", "dikili", "dikine", "dikit", "dikiz", "dikkat", "diklik", "dikmek", "dikmen", "dikse", "dikta", "dikte", "dil", "dilalt", "dilbaz", "dilber", "dilek", "dilemek", "dilemma", "dilenci", "dilim", "dilmek", "dimdik", "dimi", "dimnit", "dimyat", "din", "dinamik", "dinamit", "dinamo", "dinar", "dindar", "dinen", "dineri", "dingi", "dingil", "dingin", "dink", "dinleti", "dinmek", "dinozor", "dip", "dipdiri", "dipfriz", "diploma", "dipnot", "dirayet", "direk", "direkt", "diremek", "diren", "direnim", "direy", "dirgen", "dirhem", "diri", "diril", "dirlik", "dirsek", "disk", "disket", "disko", "diskur", "ditmek", "dival", "divan", "divane", "divik", "divit", "divitin", "divlek", "diyabaz", "diyabet", "diyadin", "diyakoz", "diyalel", "diyaliz", "diyalog", "diyanet", "diyar", "diye", "diyet", "diyez", "diyorit", "diz", "dizayn", "dizdar", "dize", "dizel", "dizge", "dizgi", "dizgin", "dizi", "dizim", "dizin", "dizmek", "dizyem", "dobra", "dodurga", "dogma", "dok", "doksan", "doktor", "doktora", "doktrin", "doku", "dokuma", "dokumak", "dokuz", "dolak", "dolam", "dolamak", "dolap", "dolar", "dolay", "dolgu", "dolgun", "dolma", "dolmak", "dolomit", "dolu", "dolunay", "domalan", "domates", "dombay", "domdom", "domino", "domur", "domuz", "don", "donam", "donamak", "done", "donmak", "donra", "donuk", "dopdolu", "doping", "doru", "doruk", "dorum", "dost", "dostane", "dosya", "doygun", "doymak", "doz", "dozaj", "dozer", "dragon", "drahmi", "drahoma", "draje", "dram", "drama", "dren", "drenaj", "dretnot", "drezin", "drosera", "dua", "duahan", "duayen", "duba", "dubar", "dubara", "duble", "dubleks", "dudak", "dudu", "duetto", "duhul", "duka", "dul", "dulda", "duman", "dumdum", "dumur", "dun", "duo", "dupduru", "durak", "dural", "durgu", "durgun", "durmak", "duru", "durum", "dut", "duvak", "duvar", "duy", "duyar", "duyarga", "duygu", "duygun", "duymak", "duyu", "duyum", "duyuru", "ebabil", "ebat", "ebcet", "ebe", "ebet", "ebeveyn", "ebleh", "ebonit", "ebru", "ecdat", "ece", "eceabat", "ecel", "ecinni", "ecir", "ecnebi", "ecza", "eczane", "eda", "edat", "ede", "edep", "eder", "edevat", "edik", "edilgen", "edim", "edinmek", "edip", "edisyon", "edna", "edremit", "edvar", "efe", "efekt", "efektif", "efendi", "efg", "efor", "efrat", "efsane", "efsun", "ege", "egemen", "eglog", "ego", "egoist", "egoizm", "egotizm", "egzama", "egzotik", "egzoz", "ehem", "ehil", "ehlidil", "ehliyet", "ehram", "ehrimen", "ehven", "ejder", "ejderha", "ekenek", "ekili", "ekim", "ekin", "ekinoks", "ekip", "ekipman", "eklem", "eklemek", "eklenti", "ekli", "ekmek", "ekol", "ekoloji", "ekonomi", "ekose", "ekran", "eksen", "ekser", "ekseri", "eksi", "eksibe", "eksik", "eksin", "eksper", "ekspoze", "ekspres", "ekstra", "ekstre", "ekstrem", "ekvator", "elaman", "elan", "elbet", "elbette", "elbeyli", "elbise", "elde", "eldivan", "eldiven", "eleji", "elek", "elektro", "elem", "eleman", "elemek", "element", "elemge", "elenmek", "elense", "elenti", "elezer", "elgin", "elhak", "elif", "elifba", "elik", "elim", "elips", "eliptik", "elit", "ellemek", "elli", "elma", "elmas", "elti", "elvan", "elveda", "elyaf", "elzem", "emanet", "emare", "emaret", "emay", "emaye", "emcek", "emcik", "emek", "emekli", "emektar", "emel", "emin", "emir", "emirber", "emisyon", "emlemek", "emmek", "emmi", "emniyet", "emoroit", "empoze", "emprime", "emraz", "emrihak", "emsal", "emtia", "emval", "emzik", "enam", "enayi", "enberi", "enbiya", "encam", "encek", "encik", "endam", "endaze", "endeks", "endemik", "ender", "enderun", "enek", "enemek", "enerji", "enerjik", "enez", "enfes", "enfiye", "engebe", "engel", "engerek", "engin", "enginar", "enik", "enikonu", "enir", "enkaz", "enlem", "ense", "enser", "entari", "entegre", "entel", "enterne", "entimem", "entrika", "enva", "enzim", "eosen", "epe", "epey", "epeyce", "epeyi", "epidemi", "epiderm", "epifit", "epik", "epilog", "epitel", "epizot", "epope", "eprimek", "epsilon", "erat", "erbain", "erbap", "erbin", "erbiyum", "erciyes", "erdem", "erdemli", "erek", "eren", "erendiz", "erfelek", "erg", "erganun", "ergen", "ergi", "ergime", "ergimek", "ergin", "erguvan", "erigen", "erik", "eril", "erim", "erimek", "erinmek", "eristik", "eriyik", "erk", "erke", "erkek", "erken", "erkete", "erkin", "ermek", "ermenek", "ermin", "eroin", "eros", "erotik", "erotizm", "erozyon", "erte", "ertesi", "ervah", "erzak", "erzurum", "esans", "esaret", "esas", "esasen", "esatir", "esbap", "esef", "esen", "esenler", "eser", "esermek", "esham", "esik", "esim", "esin", "esinti", "esir", "eski", "eskimek", "eskiz", "eskort", "eskrim", "eslemek", "esmek", "esmer", "esna", "esnaf", "esnek", "esnemek", "espas", "esperi", "espri", "esrar", "esre", "esrik", "esrimek", "essah", "estamp", "ester", "estet", "estetik", "estomp", "esvap", "etajer", "etalon", "etamin", "etanol", "etap", "etek", "eten", "etene", "eter", "etik", "etiket", "etil", "etilen", "etken", "etki", "etkimek", "etkin", "etmek", "etmen", "etnik", "etnolog", "etobur", "etol", "etraf", "etyemez", "evaze", "evcara", "evcek", "evcil", "evciler", "evcilik", "evcimen", "evecen", "evermek", "evet", "evgin", "evham", "evin", "evirgen", "evirmek", "evirtim", "eviye", "evkaf", "evlek", "evli", "evlilik", "evliya", "evrak", "evrat", "evre", "evren", "evrik", "evrim", "evsaf", "evsemek", "evvel", "evvelsi", "eyalet", "eyer", "eylem", "eylemek", "eynesil", "eytam", "eyvah", "eyvan", "eyyam", "eza", "ezan", "ezber", "ezel", "ezgi", "ezgin", "ezik", "ezilgen", "ezinti", "eziyet", "ezkaza", "ezmek", "faal", "fabl", "facia", "fagot", "fahur", "faik", "fail", "faiz", "fak", "fakat", "fakfon", "fakih", "fakir", "faks", "fal", "falaka", "falan", "falanj", "falso", "falya", "fanfan", "fanfar", "fanfin", "fangri", "fani", "fanta", "fanti", "fanus", "fanya", "far", "faraza", "farba", "fare", "farika", "fariza", "fark", "fars", "farz", "fasa", "fasih", "fasile", "fasit", "faska", "fason", "fasone", "fasulye", "fatih", "fatiha", "fatura", "faul", "fava", "favori", "fay", "fayans", "fayda", "fayrap", "fayton", "faz", "fazla", "fecaat", "feci", "fecir", "feda", "federal", "federe", "feding", "fehva", "fek", "felek", "felsefe", "fen", "fena", "fener", "fenik", "fenol", "fenomen", "fent", "feodal", "fer", "ferace", "ferah", "ferda", "ferde", "feribot", "ferih", "ferik", "ferma", "ferman", "fersah", "fert", "feryat", "ferz", "fes", "fesat", "fesih", "fetih", "fetret", "fettan", "fetva", "fevk", "fevt", "feyiz", "feyyaz", "feza", "fiber", "fibrin", "fidan", "fide", "fidye", "fifre", "figan", "fiil", "fiilen", "fikir", "fikren", "fil", "file", "filenk", "filet", "fileto", "filika", "filiz", "film", "filo", "filoz", "filtre", "filum", "final", "finans", "fincan", "fingir", "fino", "firak", "firar", "fire", "firez", "firik", "firkat", "firma", "firuze", "fiske", "fiskos", "fiso", "fistan", "fisto", "fit", "fitil", "fitne", "fitre", "fiyaka", "fiyat", "fiyonk", "fiyort", "fizik", "flebit", "fleol", "flit", "flok", "flora", "flori", "florin", "fob", "fobi", "fodra", "fodul", "fok", "fokur", "fol", "folk", "fon", "fonda", "fondan", "fonem", "font", "fora", "forint", "form", "forma", "formen", "formol", "foroz", "fors", "forsa", "forte", "forum", "forvet", "fos", "fosfat", "fosfor", "fosgen", "fosil", "fosur", "fota", "foto", "foya", "frak", "frank", "frapan", "fren", "frengi", "fresk", "freze", "frigo", "frikik", "frisa", "friz", "fuar", "fuaye", "fujer", "fukara", "ful", "fule", "fulya", "funda", "furgon", "furya", "fut", "futa", "futbol", "gabari", "gabi", "gabin", "gabro", "gabya", "gaco", "gaddar", "gadir", "gaf", "gaffar", "gafil", "gaflet", "gafur", "gag", "gaga", "gaile", "gaita", "gak", "gala", "galat", "galebe", "galeri", "galeta", "gali", "galiba", "galip", "galiz", "galon", "galyot", "galyum", "gam", "gama", "gambot", "gammaz", "gamze", "gani", "ganyan", "gar", "garaip", "garaj", "garaz", "gard", "garez", "gargar", "garibe", "garip", "gark", "garoz", "garp", "garson", "gasp", "gayda", "gaye", "gayet", "gayr", "gayret", "gayri", "gayur", "gayya", "gayz", "gayzer", "gaz", "gaza", "gazal", "gazap", "gazel", "gazete", "gazi", "gazino", "gazoil", "gazoyl", "gazoz", "gebe", "gece", "gececi", "gedik", "gedmek", "gelgel", "gelgit", "gelin", "gelir", "gelmek", "gem", "gemi", "gen", "gene", "genel", "geniz", "genlik", "genom", "geoit", "gerdan", "gerdek", "gerdel", "gerek", "geren", "gergef", "gergi", "gergin", "geri", "gerici", "geriz", "germek", "germen", "gerzek", "getiri", "getto", "geven", "geveze", "gevher", "gevmek", "gevrek", "geyik", "gez", "gezgin", "gezi", "gezmek", "gezmen", "ghi", "gibi", "gider", "gidi", "gidon", "gine", "giray", "girdap", "girdi", "girgin", "girift", "girmek", "gitar", "gitmek", "giyim", "giyit", "giymek", "giysi", "giz", "gizem", "gizli", "glikol", "glikoz", "global", "glokom", "gnays", "goblen", "gocuk", "gofret", "gol", "golf", "gonca", "gondol", "gonk", "goril", "gotik", "grado", "grafik", "grafit", "gram", "gramaj", "gramer", "granat", "grandi", "granit", "gres", "grev", "gri", "gril", "grip", "grizu", "grosa", "grup", "guano", "guatr", "gucur", "gudde", "gufran", "guguk", "gulden", "gulet", "gulu", "gurbet", "gurk", "gurup", "gurur", "gusto", "gut", "habbe", "haber", "habip", "habis", "hac", "hacet", "hacim", "hacir", "haciz", "had", "hadde", "hademe", "hadi", "hadim", "hadis", "haf", "hafif", "hafit", "hafiye", "hafta", "hah", "haham", "hahha", "hahhah", "hail", "haile", "hain", "haiz", "hak", "hakan", "hakem", "hakeza", "hakim", "hakir", "hal", "hala", "halat", "halay", "hale", "halef", "halel", "halet", "halfa", "halhal", "halife", "halik", "halim", "halis", "halita", "halk", "halka", "halt", "halter", "halvet", "ham", "hamail", "hamak", "hamal", "hamam", "hami", "hamil", "hamile", "hamle", "hamse", "hamsi", "hamsin", "hamt", "hamur", "hamut", "han", "hanay", "handan", "hande", "hane", "hanek", "hangar", "hangi", "hani", "hantal", "hap", "hapis", "har", "hara", "harabe", "haram", "harami", "harap", "harar", "haraza", "harbe", "harbi", "hardal", "hare", "hareke", "harem", "harf", "harika", "harir", "haris", "harita", "harlak", "harman", "harnup", "harp", "hars", "hart", "harta", "has", "hasar", "hasat", "haseki", "hasep", "haset", "hasis", "haslet", "haspa", "hasret", "hassa", "hassas", "hasse", "hasta", "hasut", "hat", "hata", "hatif", "hatim", "hatip", "hatmi", "hatta", "hattat", "hatun", "hav", "hava", "havale", "havan", "havas", "havi", "havil", "havlu", "havra", "havut", "havuz", "havya", "havyar", "havza", "hay", "haya", "hayal", "hayat", "haybe", "hayda", "haydi", "haydin", "haydut", "hayhay", "hayhuy", "haylaz", "hayli", "hayran", "hayrat", "hayret", "hayta", "hayvan", "haz", "haza", "hazan", "hazar", "hazin", "hazine", "hazne", "hazret", "heba", "heccav", "hece", "hecin", "hedef", "heder", "hedik", "hediye", "hekim", "hektar", "hele", "helke", "helme", "helva", "helyum", "hem", "hemati", "hemen", "hempa", "hemze", "hendek", "hep", "hepsi", "hepten", "hepyek", "her", "herek", "herif", "herk", "herkes", "hertz", "herze", "hesap", "hevenk", "heves", "hey", "heybe", "heybet", "heyet", "heyhat", "heyhey", "heykel", "hezel", "hibe", "hicap", "hicaz", "hiciv", "hicran", "hicret", "hiddet", "hidra", "hidrat", "hij", "hijyen", "hikmet", "hile", "hilkat", "himaye", "himen", "himmet", "hin", "hindi", "hipnoz", "hippi", "his", "hisar", "hisse", "hitabe", "hitam", "hitan", "hitap", "hiza", "hizip", "hizmet", "hobi", "hoca", "hodan", "hodbin", "hodri", "hokey", "hokka", "hol", "homur", "hona", "hop", "hoppa", "hor", "hora", "horhor", "hormon", "horon", "horoz", "hortum", "horul", "hostes", "hotoz", "hoyrat", "hoyuk", "hozan", "hudut", "hukuk", "hulya", "hum", "humar", "humma", "humus", "hun", "hunhar", "huni", "hunnak", "hunriz", "hupur", "hurafe", "hurda", "huri", "hurma", "hurra", "hurt", "husuf", "husul", "husus", "husye", "hutbe", "huy", "huzme", "huzur", "iade", "iane", "iare", "ibadet", "ibare", "ibaret", "ibate", "ibda", "ibibik", "ibik", "ibis", "iblis", "ibra", "ibraz", "ibre", "ibret", "ibrik", "ibzal", "icabet", "icap", "icar", "icat", "icaz", "icazet", "icbar", "icmal", "icra", "icraat", "idam", "idare", "iddia", "ide", "idea", "ideal", "idil", "idman", "idrak", "idrar", "ifa", "ifade", "iffet", "ifna", "ifrat", "ifraz", "ifrit", "iftar", "iftira", "iguana", "ihale", "iham", "ihanet", "ihata", "ihbar", "ihdas", "ihmal", "ihram", "ihraz", "ihsan", "ihsas", "ihtar", "ihtida", "ihtira", "ihtiva", "ihvan", "ihya", "ihzar", "ijk", "ika", "ikame", "ikamet", "ikaz", "ikbal", "ikdam", "iki", "ikilem", "ikindi", "iklim", "ikmal", "ikna", "ikon", "ikona", "ikrah", "ikram", "ikrar", "ikraz", "iks", "iksir", "iktifa", "iktiza", "ilca", "ile", "ilerde", "ileri", "ileti", "iletki", "ilga", "ilgi", "ilhak", "ilham", "ilhan", "ilik", "ilim", "ilinti", "ilk", "ilke", "ilkel", "ilkin", "ilkyaz", "ille", "illet", "ilmek", "ilmik", "ilmiye", "iltica", "ilzam", "ima", "imaj", "imal", "imale", "imam", "imame", "imamet", "iman", "imar", "imaret", "imbat", "imbik", "imdat", "imdi", "imece", "imge", "imha", "imik", "imren", "imsak", "imtina", "imza", "inak", "inal", "inam", "inan", "inat", "inayet", "ince", "inci", "incik", "incir", "indeks", "indis", "inek", "infak", "infaz", "infial", "ingin", "inha", "inik", "inilti", "inme", "inmek", "insaf", "insan", "intak", "intan", "intiba", "intifa", "intiha", "inzal", "inziva", "ipek", "iplik", "ipnoz", "ipotek", "ipsiz", "iptal", "iptida", "irade", "irfan", "iri", "irin", "iris", "irkmek", "irmik", "ironi", "irs", "irsal", "irsen", "irtica", "irtifa", "isabet", "isaf", "isal", "isale", "ise", "ishal", "isilik", "isim", "iskele", "iskete", "iskota", "islim", "ismen", "ismet", "isnat", "ispat", "ispir", "ispit", "israf", "istek", "isteka", "istem", "isteri", "istiap", "istida", "istif", "istifa", "istika", "istim", "istiva", "istop", "isyan", "ita", "itaat", "italik", "itenek", "itfa", "ithaf", "ithal", "itham", "itibar", "itidal", "itikat", "itimat", "itina", "itiraf", "itiraz", "itizar", "itki", "itmam", "itmek", "ivaz", "ivecen", "ivedi", "ivgi", "ivinti", "ivme", "ivmek", "iye", "iyi", "iyicil", "iyon", "iyonik", "iyot", "izabe", "izafe", "izafet", "izah", "izahat", "izale", "izam", "izaz", "izbe", "izbiro", "izci", "izhar", "izin", "izlek", "izlem", "izobar", "izole", "izomer", "izotop", "izzet", "jaguar", "jakuzi", "jambon", "janjan", "janr", "jant", "japone", "jargon", "jarse", "jel", "jeolog", "jest", "jet", "jeton", "jigolo", "jikle", "jile", "jilet", "jips", "joker", "jokey", "jorjet", "judo", "jul", "jurnal", "kaba", "kabak", "kabala", "kaban", "kabara", "kabare", "kabil", "kabile", "kabin", "kabine", "kabir", "kabl", "kablo", "kabuk", "kabul", "kabza", "kadana", "kadar", "kadeh", "kadem", "kademe", "kader", "kadife", "kadim", "kadir", "kadit", "kadran", "kadrat", "kadril", "kadro", "kafa", "kafein", "kafes", "kafile", "kafiye", "kaftan", "kahir", "kahpe", "kahve", "kaide", "kail", "kaim", "kaime", "kak", "kaka", "kakao", "kakma", "kakmak", "kaknem", "kakule", "kakum", "kal", "kala", "kalaba", "kalak", "kalan", "kalas", "kalay", "kalben", "kalbur", "kale", "kalem", "kalfa", "kaliko", "kalite", "kalkan", "kalker", "kalmak", "kalori", "kalp", "kalpak", "kalsit", "kalya", "kalyon", "kam", "kama", "kamara", "kamber", "kambur", "kamer", "kamera", "kamet", "kamga", "kamp", "kamu", "kamus", "kamyon", "kan", "kana", "kanaat", "kanal", "kanara", "kanat", "kanava", "kanca", "kandil", "kanepe", "kangal", "kani", "kankan", "kanmak", "kano", "kanon", "kanser", "kant", "kantar", "kantat", "kantin", "kanto", "kanton", "kanun", "kanyak", "kanyon", "kaolin", "kaos", "kap", "kapak", "kapama", "kapan", "kapari", "kaparo", "kapik", "kaplam", "kaplan", "kapmak", "kapris", "kapsam", "kaptan", "kaput", "kapuz", "kar", "kara", "karaca", "karafa", "karar", "karasu", "karate", "karbon", "kare", "karga", "kargo", "kari", "kariha", "karina", "karine", "karkas", "karma", "karmak", "karman", "karmuk", "karne", "karni", "karo", "karpit", "karpuz", "karsak", "karst", "kart", "kartal", "kartel", "karton", "kartuk", "karye", "kas", "kasa", "kasaba", "kasap", "kasara", "kasem", "kaset", "kaside", "kasis", "kask", "kaskat", "kasket", "kasko", "kasmak", "kasnak", "kast", "kastar", "kasten", "kastor", "kasvet", "kat", "katana", "katar", "katil", "katmak", "katman", "katmer", "katot", "katrak", "katran", "katre", "katur", "katyon", "kav", "kavaf", "kavak", "kaval", "kavara", "kavas", "kavat", "kavata", "kavga", "kavi", "kavil", "kavim", "kavis", "kavlak", "kavrak", "kavram", "kavruk", "kavuk", "kavun", "kay", "kaya", "kayak", "kaygan", "kaymak", "kayme", "kaynak", "kaynar", "kaypak", "kayra", "kayrak", "kayran", "kayser", "kaytak", "kaytan", "kayyum", "kaz", "kaza", "kazaen", "kazak", "kazan", "kazara", "kazaz", "kazbok", "kazein", "kazevi", "kaziye", "kazmak", "kebap", "kebe", "kebere", "kebir", "kebze", "keder", "kedi", "kefal", "kefe", "kefek", "kefeki", "kefen", "kefere", "kefil", "kefir", "kefiye", "kefne", "kehle", "kek", "keke", "kekeme", "kekik", "keklik", "kekre", "kel", "kelek", "kelem", "kelep", "keler", "kelik", "kelime", "kelle", "kem", "kemal", "keman", "kemane", "keme", "kement", "kemer", "kemha", "kemik", "kemre", "kenar", "kendi", "kendir", "kene", "kenef", "kenet", "kengel", "kenger", "kent", "kental", "kentet", "kep", "kepaze", "kepek", "kepenk", "kepez", "kepir", "kepmek", "kerde", "kere", "kerem", "keres", "kerh", "kerhen", "kerih", "kerim", "kerime", "keriz", "kerki", "kermen", "kermes", "kerrat", "kerte", "kerti", "kertik", "kervan", "kes", "kesat", "kese", "kesek", "kesel", "kesene", "keser", "kesif", "kesik", "kesin", "kesir", "kesit", "keski", "keskin", "kesme", "kesmek", "kesmik", "kesp", "kesre", "kesret", "ket", "ketal", "kete", "keten", "keton", "ketum", "kevel", "keven", "kevgir", "keyif", "kez", "keza", "kezzap", "kibar", "kibir", "kibrit", "kibutz", "kifaf", "kik", "kiklon", "kil", "kile", "kiler", "kilim", "kilise", "kilit", "kiliz", "kilo", "kils", "kim", "kimi", "kimisi", "kimlik", "kimono", "kimse", "kimya", "kimyon", "kin", "kinaye", "kinci", "kindar", "kinik", "kinin", "kinizm", "kip", "kir", "kira", "kiraz", "kirik", "kirloz", "kirmen", "kirpi", "kirpik", "kirtil", "kirve", "kispet", "kist", "kisve", "kit", "kitabe", "kitap", "kitin", "kitle", "kitre", "kivi", "kizir", "klik", "klima", "klinik", "klip", "klips", "klon", "klor", "klozet", "kobalt", "kobay", "kobra", "koca", "kodein", "kodeks", "kodes", "kof", "kofa", "kofana", "kofra", "koful", "kok", "koka", "kokain", "kokak", "kokart", "koket", "kokmak", "kokona", "kokot", "kokoz", "kokpit", "koku", "kol", "kola", "kolan", "kolay", "kolcu", "kolej", "kolera", "kolhoz", "koli", "kolik", "kolit", "kolluk", "koloit", "kolon", "koloni", "koltuk", "kolye", "kolyoz", "kolza", "kom", "koma", "komar", "kombi", "komedi", "komi", "komik", "komita", "komite", "komot", "kompas", "komple", "komplo", "komut", "komuta", "konak", "konfor", "kongre", "koni", "konik", "konje", "konkav", "konken", "konkre", "konkur", "konmak", "konsa", "konser", "konsey", "konsol", "konson", "kont", "kontak", "kontes", "kontra", "kontur", "konu", "konuk", "konum", "konur", "konut", "konvoy", "konyak", "kopal", "kopek", "kopil", "kopmak", "kopoy", "kopuk", "kopuz", "kopya", "kor", "kora", "koral", "kordon", "korekt", "korida", "korkak", "korku", "korna", "kornea", "korner", "kornet", "korno", "koro", "korsan", "korse", "kort", "korte", "kortej", "koru", "korucu", "koruk", "korvet", "korza", "kosa", "kostak", "kostik", "kot", "kota", "kotan", "kotlet", "koton", "kotra", "kov", "kova", "kovan", "kovboy", "kovcu", "kovmak", "kovuk", "koy", "koyak", "koygun", "koymak", "koyu", "koyun", "koyut", "koz", "koza", "kozak", "kozmik", "kozmos", "kral", "kramp", "krank", "krater", "kravat", "kravl", "kredi", "krem", "krema", "krep", "krepon", "kreten", "kreton", "krezol", "kriket", "kriko", "kripto", "kriter", "kritik", "kriz", "kroki", "krom", "kromaj", "kron", "kronik", "kros", "ksenon", "kubat", "kubbe", "kubur", "kucak", "kudas", "kudret", "kuduz", "kuka", "kukla", "kul", "kula", "kulak", "kule", "kulis", "kullap", "kulp", "kulun", "kulvar", "kum", "kuma", "kumar", "kumcul", "kumpas", "kumpir", "kumral", "kumru", "kumsal", "kumul", "kunda", "kundak", "kunduz", "kungfu", "kunt", "kup", "kupa", "kupes", "kupon", "kur", "kurak", "kural", "kuram", "kurban", "kurca", "kurgan", "kurgu", "kurk", "kurmak", "kurmay", "kurna", "kurnaz", "kuron", "kurs", "kursak", "kurt", "kuru", "kurul", "kurum", "kurye", "kuskun", "kuskus", "kusmak", "kusmuk", "kusur", "kut", "kutan", "kutlu", "kutnu", "kutsal", "kutu", "kutup", "kutur", "kuvars", "kuvve", "kuvvet", "kuymak", "kuyruk", "kuytu", "kuyu", "kuyum", "kuyut", "kuz", "kuzen", "kuzey", "kuzgun", "kuzine", "kuzu", "lala", "largo", "lef", "legal", "leh", "lehim", "lehtar", "lejant", "lejyon", "leke", "lemis", "lenf", "lenfa", "lenger", "lens", "lento", "leopar", "lep", "lepra", "leva", "levent", "levha", "levrek", "levye", "ley", "leylek", "lezar", "leziz", "lezyon", "lezzet", "libas", "libero", "libido", "libre", "lider", "lif", "lift", "lig", "lika", "liken", "likide", "likit", "liman", "limbo", "lime", "limit", "limon", "lineer", "linet", "linin", "link", "linyit", "lir", "lira", "liret", "lirik", "lirizm", "lisan", "lisans", "lise", "liste", "litre", "lityum", "liva", "livar", "lobi", "lobut", "loca", "loda", "lodos", "logo", "logos", "lojman", "lokal", "lokavt", "lokma", "lokum", "lolo", "lombar", "lomboz", "lonca", "longa", "longoz", "lop", "lopur", "lor", "lort", "lorta", "lostra", "losyon", "lota", "lotus", "lungur", "maada", "maaile", "maarif", "mabat", "mabet", "mablak", "mabude", "mabut", "macera", "macun", "madam", "madara", "madde", "madem", "maden", "madik", "madrup", "madun", "mafevk", "mafsal", "mafya", "magma", "magri", "mahal", "mahana", "mahbes", "mahbup", "mahcup", "mahcur", "mahcuz", "mahdum", "mahdut", "mahfe", "mahfil", "mahfuz", "mahir", "mahiye", "mahlep", "mahmul", "mahmur", "mahmuz", "mahna", "mahpus", "mahra", "mahrek", "mahrem", "mahrum", "mahrut", "mahsul", "mahsup", "mahsur", "mahsus", "mahur", "mahut", "mahya", "mahzar", "mahzen", "mahzun", "mahzur", "mail", "maile", "main", "maiyet", "maka", "makak", "makale", "makam", "makara", "makas", "makat", "makber", "makbul", "makbuz", "maket", "maki", "makine", "makro", "maksat", "maksut", "makta", "maktu", "maktul", "makul", "makule", "makyaj", "mal", "mala", "malafa", "malaga", "malak", "malaz", "malca", "malen", "malik", "maliye", "malt", "maltoz", "malul", "malum", "malya", "mama", "mambo", "mamul", "mamur", "mamure", "mamut", "mana", "manav", "manca", "manda", "mandal", "mandar", "manej", "manen", "manga", "mangal", "mangan", "mangiz", "mango", "mani", "manita", "manken", "mansap", "mantar", "mantin", "mantis", "manto", "manya", "manyak", "manyat", "manyok", "manzum", "mapa", "mapus", "maraba", "maral", "maraz", "maraza", "marda", "marina", "mariz", "marj", "mark", "marka", "markaj", "marke", "market", "marki", "markiz", "marley", "marn", "maron", "mars", "mart", "martin", "maruf", "marul", "maruz", "marya", "mas", "masa", "masaj", "masal", "masara", "masat", "masif", "masiko", "mask", "maske", "maskot", "maslak", "masnu", "mason", "masraf", "masruf", "mastar", "master", "mastor", "mastur", "masum", "masun", "masura", "mat", "matah", "matara", "matbaa", "matbu", "matbua", "matem", "matine", "matiz", "matkap", "matla", "matlup", "matrah", "matrak", "matris", "matrut", "matuh", "maun", "maval", "mavera", "mavi", "mavna", "mavzer", "maya", "mayi", "maymun", "mayna", "mayo", "maytap", "mazak", "mazbut", "mazgal", "mazhar", "mazi", "mazlum", "mazmun", "maznun", "mazot", "mazruf", "mazur", "meal", "mealen", "mebde", "mebiz", "mebni", "mebus", "mebzul", "mecal", "mecaz", "mecbur", "meclis", "mecmu", "mecmua", "mecnun", "mecra", "mecruh", "meczup", "medar", "meddah", "medet", "medya", "medyum", "medyun", "mefhum", "mefsuh", "meftun", "mega", "mehaz", "mehel", "mehil", "mehle", "mehtap", "mehter", "mekik", "meknuz", "mekruh", "mektep", "mektup", "mel", "melek", "meleke", "meles", "melez", "melfuf", "melhuz", "melik", "melike", "melisa", "melodi", "melon", "meltem", "memat", "memba", "meme", "memnu", "memnun", "memul", "memur", "memure", "men", "menafi", "mendil", "menfa", "menfez", "menfi", "menfur", "menhus", "meni", "menisk", "menkul", "mensup", "mensur", "mentol", "menus", "menzil", "mera", "merak", "meral", "meram", "mercan", "mercek", "merci", "merek", "meres", "meret", "mergup", "merhem", "merhum", "merkat", "merkep", "merkez", "merkum", "mermer", "mermi", "mersi", "mersin", "mert", "mertek", "mesabe", "mesafe", "mesaha", "mesai", "mesaj", "mesame", "mesane", "mescit", "mesel", "mesele", "mesen", "meses", "mesh", "mesire", "mesken", "meslek", "mesmu", "mesnet", "mesrur", "mest", "mestur", "met", "meta", "metal", "metan", "metbu", "meteor", "metfen", "metfun", "methal", "metil", "metin", "metis", "metot", "metraj", "metre", "metres", "metrik", "metris", "metro", "mevcut", "mevdu", "mevhum", "mevize", "mevki", "mevkuf", "mevkut", "mevlit", "mevrut", "mevsim", "mevsuf", "mevsuk", "mevt", "mevta", "mevut", "mevzi", "mevzu", "mevzun", "mey", "meyal", "meyan", "meyane", "meydan", "meyil", "meyus", "meyve", "meyyal", "meyyit", "mezar", "mezat", "meze", "mezgit", "mezhep", "mezon", "mezraa", "mezru", "mezun", "mezura", "miat", "mibzer", "mide", "midi", "midye", "miftah", "migren", "mihenk", "mihman", "mihnet", "mihrak", "mihrap", "mihver", "mika", "mikado", "mikoz", "mikro", "mikron", "mikrop", "mikser", "miktar", "mikyas", "mil", "milel", "milim", "milis", "millet", "milyar", "milyon", "mim", "mimar", "mimik", "mimoza", "minare", "minber", "minder", "mine", "mini", "minik", "mink", "minnet", "mintan", "minval", "minyon", "mir", "mira", "miras", "mirza", "mis", "misak", "misal", "misel", "misil", "misina", "misis", "misk", "miskal", "misket", "miskin", "mister", "mistik", "misvak", "misyon", "mit", "mitil", "miting", "mitos", "mitoz", "mitral", "miyar", "miyav", "miyaz", "miyom", "miyop", "miza", "mizah", "mizan", "mno", "mobil", "moda", "model", "modern", "moka", "mola", "molas", "molla", "moloz", "moment", "monat", "monden", "monist", "monizm", "monokl", "mont", "montaj", "monte", "mor", "moral", "moren", "morfem", "morfin", "morg", "morina", "mors", "morto", "moruk", "mosmor", "mostra", "motel", "motif", "motor", "motris", "mozaik", "mozak", "mozole", "muadil", "muaf", "muamma", "muare", "muavin", "mubah", "mucip", "mucir", "mucit", "mucize", "mucuk", "mucur", "mudi", "mudil", "mufla", "muflon", "muhal", "muhat", "muhbir", "muhik", "muhil", "muhip", "muhit", "muhkem", "muhlis", "muhrik", "muhrip", "muhtar", "muhtel", "muin", "muit", "mujik", "mukaar", "mukim", "mukni", "mukoza", "mukriz", "mukus", "mum", "mumya", "mundar", "munis", "munsap", "munzam", "murana", "murat", "murdar", "muris", "murt", "musap", "musiki", "muska", "muslin", "musluk", "muson", "muta", "mutaf", "mutat", "mutena", "mutfak", "muti", "mutlak", "mutlu", "mutsuz", "muvazi", "muylu", "muymul", "muz", "muzip", "muzlim", "muztar", "naat", "nacak", "nadan", "nadas", "nadide", "nadim", "nadir", "nafaka", "nafi", "nafile", "nafiz", "nafta", "nah", "nahak", "nahif", "nahiv", "nahiye", "naif", "nail", "naip", "nakavt", "nakden", "nakil", "nakip", "nakisa", "nakit", "naklen", "nakzen", "nal", "nalbur", "nam", "namaz", "namdar", "name", "namert", "namlu", "namus", "namzet", "nanay", "nane", "nanik", "napalm", "nar", "nara", "nardin", "narh", "narin", "narkoz", "nas", "nasfet", "nasip", "nasir", "navlun", "naylon", "naz", "nazar", "nazik", "nazil", "nazir", "nazire", "nebat", "nebi", "nebze", "necat", "neci", "necip", "nedbe", "neden", "nedim", "nedime", "nedret", "nefer", "nefes", "nefha", "nefir", "nefis", "nefiy", "nefret", "nefrit", "neft", "nehir", "nehiy", "nekbet", "nekes", "nekre", "nekroz", "nektar", "nem", "nema", "nemcil", "nemf", "nemrut", "nene", "neodim", "neojen", "neon", "nere", "nergis", "nesep", "nesil", "nesir", "nesne", "nesnel", "net", "netice", "neva", "nevale", "nevi", "nevroz", "nevruz", "nevton", "nevzat", "ney", "neyzen", "nezif", "nezih", "nezir", "nezle", "nice", "nicel", "nida", "nifak", "nihale", "nikap", "nikbet", "nikbin", "nikel", "nimbus", "nimet", "nine", "ninni", "nipel", "nisan", "nisap", "nispet", "nisyan", "nitel", "nitrat", "niyaz", "niye", "niyet", "nizam", "nobran", "nodul", "nohut", "nokra", "noksan", "nokta", "nop", "norm", "normal", "nosyon", "not", "nota", "noter", "nova", "nukut", "numara", "numune", "nur", "nutuk", "oba", "oberj", "obje", "obruk", "obua", "obur", "ocak", "oda", "odak", "odeon", "odun", "ofis", "oflaz", "ofris", "ofsayt", "ofset", "oha", "ohm", "oje", "ojit", "okapi", "okey", "okka", "oklava", "oksit", "oktan", "oktant", "oktav", "oktrua", "okul", "okumak", "okume", "okuntu", "okur", "okus", "olanak", "olanca", "olay", "ole", "olefin", "oleik", "olein", "olgu", "olgun", "olivin", "olmak", "olta", "oluk", "olumlu", "ombra", "omlet", "omur", "omurga", "omuz", "onamak", "onat", "onay", "onca", "onda", "onejit", "ongun", "oniks", "onlar", "onmak", "onmaz", "ons", "onu", "onum", "onun", "onur", "oosfer", "oosit", "opal", "opalin", "opera", "operet", "opq", "optik", "opus", "ora", "orak", "oral", "oran", "ordino", "ordu", "orfoz", "org", "organ", "orgazm", "orijin", "orkide", "orkit", "orlon", "orman", "orsa", "orta", "ortak", "ortam", "ortay", "osuruk", "otamak", "otel", "otizm", "otlak", "otluk", "oto", "otoban", "otobur", "otogar", "otokar", "otolit", "otoman", "otomat", "otonom", "otopsi", "otoray", "otoyol", "otsu", "otsul", "oturak", "oturum", "otuz", "ova", "oval", "ovmak", "ovogon", "ovolit", "oya", "oyluk", "oylum", "oymak", "oynak", "oysa", "oysaki", "oyuk", "oyulga", "oyum", "oyun", "oyuntu", "ozalit", "ozan", "ozmos", "ozon", "ozuga", "padok", "pafta", "pagan", "pagoda", "pah", "paha", "pahal", "pak", "paket", "pakt", "pal", "pala", "palan", "palas", "palaz", "palet", "palto", "pampa", "pamuk", "panama", "pancar", "panda", "panel", "panik", "panjur", "pano", "panter", "panzer", "papa", "papak", "papara", "papaz", "papel", "papura", "papyon", "para", "paraca", "paradi", "paraf", "parafe", "paraka", "pardon", "pare", "parite", "park", "parka", "parke", "parkur", "parlak", "parmak", "parodi", "parola", "parpa", "pars", "parsa", "parsel", "partal", "parter", "parti", "parya", "pas", "pasaj", "pasak", "pasif", "paskal", "paso", "paspal", "paspas", "pasta", "pastal", "pastav", "pastel", "pastil", "pastra", "pat", "pata", "patak", "paten", "patent", "pati", "patik", "patika", "patis", "patlak", "patpat", "patrik", "patron", "pavyon", "pay", "payam", "payan", "payda", "paydos", "paye", "payen", "payet", "paytak", "payton", "pazar", "pazen", "pazval", "pedal", "peder", "pehpeh", "pek", "pekent", "peki", "pekiyi", "pekmez", "peleng", "pelin", "pelit", "pelte", "peltek", "pembe", "pena", "pencik", "penes", "peni", "penis", "pens", "pense", "pentan", "penuar", "penye", "pepe", "pepeme", "pepsin", "pepton", "perdah", "perde", "pereme", "perese", "pergel", "perhiz", "peri", "perido", "perki", "perlit", "perlon", "perma", "permi", "peron", "peruk", "perva", "pervaz", "pes", "pesek", "peseta", "pestil", "petek", "petrol", "peynir", "peyzaj", "pide", "pijama", "pik", "pikaj", "pikap", "pike", "piket", "piknik", "piko", "pil", "pilot", "pim", "pinel", "pines", "pinhan", "pinpon", "pinti", "pipet", "pipi", "pipo", "pir", "pire", "pirina", "pirit", "pirohi", "piruhi", "pis", "pisi", "pisik", "pislik", "pist", "piston", "piti", "piton", "piyade", "piyale", "piyan", "piyano", "piyasa", "piyata", "piyaz", "piyes", "piyon", "piyore", "pizza", "plevra", "pli", "plise", "podyum", "pof", "pofur", "pohpoh", "poker", "pokus", "polen", "polip", "polis", "polka", "polo", "pomat", "pompa", "pompaj", "ponje", "ponpon", "ponton", "ponza", "pop", "poplin", "popo", "porfir", "porsuk", "porte", "porto", "portre", "pos", "posa", "post", "posta", "postal", "poster", "pot", "pota", "potas", "potin", "potkal", "potuk", "potur", "pound", "poy", "poyra", "poyraz", "poz", "prafa", "pranga", "pratik", "prens", "pres", "prese", "presto", "prim", "primat", "priz", "prizma", "profil", "proje", "prolog", "proses", "protez", "proton", "prova", "pruva", "psikoz", "puan", "puding", "pudra", "puf", "puhu", "pul", "pulat", "pulluk", "pulman", "puma", "punt", "punto", "pupa", "puro", "pus", "pusat", "puset", "pusmak", "pusu", "pusula", "pusval", "put", "putrel", "raca", "raci", "racon", "radar", "radde", "radika", "radon", "radyan", "radyo", "radyum", "raf", "rafine", "rafit", "rafya", "rahat", "rahibe", "rahim", "rahip", "rahle", "rahman", "rahmet", "rahne", "raht", "rahvan", "rakam", "raket", "rakibe", "rakik", "rakip", "rakit", "rakkas", "rakor", "raks", "ralli", "ramak", "rami", "ramp", "rampa", "randa", "rant", "ranza", "rap", "rapor", "rasat", "raspa", "rast", "raunt", "ravent", "ray", "rayba", "rayiha", "razmol", "reaya", "recep", "recim", "redif", "redoks", "reel", "refah", "refik", "refika", "reform", "regaip", "reha", "rehber", "rehin", "rehine", "reis", "reji", "rejim", "rekor", "rektum", "remel", "remi", "remil", "remiz", "rende", "renk", "renyum", "reosta", "replik", "repo", "resen", "resif", "resim", "resmen", "ressam", "rest", "resul", "ret", "retina", "reva", "revak", "revan", "revani", "revir", "revize", "revnak", "rey", "reyhan", "reyon", "reze", "rezene", "rezerv", "rezil", "riayet", "rica", "rical", "rikkat", "rimel", "rina", "ring", "ringa", "rint", "risale", "risk", "ritm", "ritmik", "riya", "riyal", "riziko", "roba", "robot", "roda", "rodaj", "rodeo", "rodyum", "roka", "roket", "rokfor", "rokoko", "rol", "rom", "roman", "romans", "rop", "rosto", "rot", "rota", "rotil", "rotor", "roza", "rozbif", "rozet", "ruam", "ruba", "ruble", "rubu", "ruf", "rugan", "rugbi", "ruh", "ruhban", "ruhen", "ruhsat", "ruj", "rulet", "rulman", "rulo", "rumba", "rumuz", "rupi", "ruz", "saadet", "saat", "saba", "sabah", "saban", "sabi", "sabit", "sabo", "sabote", "sabun", "sabura", "sac", "sadak", "sadaka", "sade", "sadece", "sadet", "sadik", "sadist", "sadizm", "saf", "safari", "safdil", "safer", "saffet", "safha", "safi", "safiha", "safir", "safra", "safran", "sagar", "sagu", "sah", "saha", "sahabe", "sahaf", "sahan", "sahi", "sahibe", "sahici", "sahife", "sahih", "sahil", "sahip", "sahne", "sahra", "sahre", "sahte", "sahur", "saik", "saika", "sair", "sak", "saka", "sakaf", "sakak", "sakal", "sakar", "sakat", "saki", "sakil", "sakim", "sakin", "sakit", "sako", "sal", "salak", "salam", "salata", "salep", "salim", "salip", "salise", "salmak", "salon", "saloz", "salpa", "salpak", "salt", "salta", "salto", "salvo", "salya", "sam", "saman", "samba", "samsa", "samsun", "samur", "samut", "san", "sanal", "sanat", "sanayi", "sancak", "sandal", "sanem", "saniye", "sanki", "sanmak", "sansar", "santim", "santra", "santur", "sap", "sapa", "sapak", "sapan", "sapmak", "sara", "sarak", "sarat", "saray", "sardun", "sarf", "sari", "sarig", "sarih", "sarma", "sarmak", "sarmal", "sarman", "sarp", "sarpa", "sarraf", "sarsak", "saten", "satir", "satmak", "satrap", "satvet", "sauna", "sav", "sava", "savak", "savan", "savana", "savat", "savlet", "savmak", "savruk", "savsak", "say", "saya", "saydam", "saye", "sayfa", "sayha", "saymak", "sayman", "sayvan", "saz", "sazak", "sazan", "seans", "sebat", "sebep", "sebil", "sebze", "secde", "seci", "seciye", "seda", "sedef", "sedir", "sedye", "sefa", "sefer", "sefih", "sefil", "sefine", "sefir", "sefire", "segman", "seher", "sehim", "sehiv", "sehpa", "sehven", "sek", "sekant", "sekban", "seki", "sekiz", "seklem", "sekmek", "sekmen", "sekoya", "seksek", "seksen", "sekte", "sekter", "sel", "sele", "selef", "selek", "selen", "selika", "selim", "selis", "selp", "selva", "sem", "sema", "semah", "seman", "semavi", "sembol", "semen", "semer", "semere", "semi", "semih", "semiz", "semt", "sen", "sena", "senato", "sendik", "sene", "senek", "senet", "sensen", "sentez", "sepek", "sepet", "sepken", "ser", "sera", "serak", "serap", "serapa", "serbaz", "serdar", "sere", "seren", "serf", "sergen", "sergi", "sergin", "serhat", "seri", "serian", "serin", "sermek", "sersem", "sert", "serum", "servet", "servi", "servis", "ses", "sesli", "sessiz", "set", "seter", "setir", "setre", "sevap", "sevda", "sevgi", "sevi", "sevici", "sevim", "seviye", "sevk", "sevmek", "seyek", "seyir", "seyis", "seyit", "seyran", "seyrek", "seyyah", "seyyal", "seyyar", "seyyie", "seza", "sezgi", "sezi", "sezmek", "sezon", "sezyum", "sfenks", "sibak", "sicil", "sicim", "sidik", "sif", "sifon", "siftah", "sigar", "sigara", "sihir", "sikke", "siklon", "silgi", "silis", "sille", "silme", "silmek", "silo", "siluet", "sim", "sima", "simge", "simit", "simsar", "simya", "sin", "sinara", "sincap", "sine", "sinek", "sinema", "singin", "sini", "sinir", "sinmek", "sinsi", "sinsin", "sinyal", "sinyor", "sipahi", "siper", "sipsi", "siren", "sirk", "sirkat", "sirke", "sirmo", "siroko", "siroz", "sirrus", "sirto", "sis", "sismik", "sistem", "sistit", "sistol", "site", "sitem", "sitil", "sitrik", "sivil", "sivri", "siya", "siyah", "siyak", "siyasa", "siyek", "siyer", "siymek", "siz", "skavut", "ski", "skif", "skink", "skor", "slip", "slogan", "smokin", "snop", "soba", "sobe", "soda", "sodyum", "sof", "sofa", "sofist", "sofizm", "sofra", "softa", "sofu", "sohbet", "sokak", "soket", "sokmak", "sokman", "sokra", "sokulu", "sokur", "sol", "solak", "solcu", "solfej", "solgun", "solist", "solmak", "solo", "soluk", "som", "soma", "somak", "somaki", "somon", "somun", "somut", "somya", "son", "sonar", "sonat", "soncul", "sonda", "sondaj", "sone", "sonlu", "sonra", "sonsuz", "sop", "sopa", "sorgu", "sorkun", "sormak", "sormuk", "sorti", "soru", "sorun", "sos", "sosis", "sosyal", "sote", "sovhoz", "soy", "soya", "soyad", "soygun", "soyka", "soylu", "soymak", "soymuk", "soysal", "soysuz", "soyut", "spazm", "sperm", "sperma", "spiker", "spiral", "spiril", "spor", "sporcu", "spot", "sprey", "stadya", "staj", "stant", "star", "start", "stat", "statik", "stator", "sten", "steno", "step", "stepne", "ster", "stereo", "steril", "sterol", "stil", "stok", "stop", "stopaj", "stres", "stu", "sual", "suare", "subay", "subuk", "sucuk", "sucul", "sudak", "sudan", "sufle", "sukut", "sulak", "sulh", "sulp", "sulta", "sultan", "sulu", "sumak", "sumo", "suna", "sunak", "sungu", "sungur", "sunmak", "sunta", "sunu", "sunucu", "sunum", "sup", "sur", "surat", "sure", "sureta", "susak", "susam", "suskun", "susmak", "suspus", "susta", "susuz", "sut", "sutyen", "suvat", "suyol", "suyuk", "taam", "taba", "tabaat", "tabak", "tabaka", "taban", "tabi", "tabiat", "tabip", "tabir", "tabiye", "tabla", "tablet", "tablo", "tabu", "tabur", "tabure", "tabut", "tabya", "tacil", "tacir", "taciz", "tadat", "tadil", "taflan", "tafra", "tafsil", "tafta", "tafzih", "tahdit", "tahfif", "tahin", "tahkik", "tahkim", "tahkir", "tahlif", "tahlil", "tahlis", "tahmil", "tahmin", "tahmis", "tahnit", "tahra", "tahrif", "tahrik", "tahril", "tahrip", "tahrir", "tahsil", "tahsis", "taht", "tahta", "tahvil", "taife", "tak", "taka", "takas", "takat", "takaza", "takbih", "takdim", "takdir", "takdis", "takim", "takip", "takke", "takla", "taklak", "taklip", "taklit", "takmak", "takoz", "takrip", "takrir", "takriz", "taksa", "taksi", "taksim", "taksir", "taksit", "takt", "takti", "taktik", "taktir", "takva", "takvim", "takyit", "tal", "talan", "talaz", "talebe", "talep", "tali", "talih", "talik", "talika", "talil", "talim", "talip", "talk", "taltif", "talveg", "talyum", "tam", "tamah", "tamam", "tambur", "tamik", "tamim", "tamir", "tampon", "tamtam", "tamu", "tan", "tane", "tango", "tanin", "tank", "tanker", "tantal", "tanzim", "tanzir", "tapa", "tapan", "tapir", "tapmak", "tapon", "tapu", "tar", "taraba", "taraf", "tarak", "taraz", "taret", "tarh", "tarhun", "tarif", "tarife", "tarih", "tarik", "tariz", "tarla", "tarpan", "tart", "tarz", "tas", "tasa", "tasdik", "tasgir", "tashih", "taslak", "tasma", "tasmim", "tasni", "tasnif", "tasrif", "tasrih", "tastir", "tasvip", "tasvir", "tat", "tatar", "tatbik", "tatil", "tatmak", "tatmin", "tatula", "taun", "tav", "tava", "tavaf", "tavan", "tavik", "taviz", "tavla", "tavsif", "tavuk", "tavus", "tavzif", "tavzih", "tay", "taya", "tayf", "tayfa", "tayfun", "tayga", "tayin", "tayip", "taylak", "taytay", "tayyar", "taze", "tazim", "tazip", "taziye", "taziz", "tazmin", "tazyik", "teakup", "teala", "teali", "tearuz", "teati", "tebaa", "tebcil", "tebdil", "teber", "tebrik", "tebyiz", "tecdit", "tecil", "tecim", "tecrit", "tecvit", "tecviz", "tedai", "tedavi", "tedbir", "tedip", "tediye", "tedris", "tedvin", "tedvir", "teenni", "tef", "tefcir", "tefe", "tefeci", "tefek", "tefhim", "teflon", "tefrik", "tefrit", "tefsir", "teftih", "tefviz", "tehcir", "tehdit", "tehi", "tehir", "tehzil", "tein", "teizm", "tek", "tekbir", "tekdir", "teke", "tekel", "teker", "tekfin", "tekfir", "tekfur", "tekil", "tekin", "tekir", "tekit", "tekke", "teklif", "tekme", "tekmil", "tekne", "teknik", "tekrar", "tekrir", "teksif", "teksir", "tekst", "tekvin", "tekzip", "tel", "telef", "telek", "teleke", "teleks", "telem", "teleme", "teles", "telfin", "telhis", "telif", "telis", "telkih", "telkin", "telmih", "telsiz", "teltik", "telve", "tem", "tema", "temadi", "temas", "tembel", "tembih", "tembul", "temcit", "temdit", "temek", "temel", "temhir", "temin", "temiz", "temkin", "temlik", "temmuz", "tempo", "temren", "temrin", "temsil", "temyiz", "ten", "tender", "teneke", "tenha", "tenis", "tenkil", "tenkis", "tenkit", "tenor", "tensik", "tensil", "tensip", "tente", "tenvir", "tenya", "tenzih", "tenzil", "teolog", "teorem", "teori", "teorik", "tepe", "tephir", "tepi", "tepik", "tepir", "tepke", "tepki", "tepmek", "tepsi", "ter", "terane", "terapi", "teras", "terasa", "teravi", "terazi", "terbi", "tercih", "tere", "tereci", "terek", "tereke", "teres", "terfi", "terfih", "terfik", "tergal", "terhin", "terhis", "terim", "terk", "terki", "terkin", "terkip", "terlik", "termal", "terme", "termik", "termit", "termos", "ters", "tersim", "tertip", "terzi", "terzil", "tescil", "teshil", "teshin", "teshir", "tesir", "tesis", "teskin", "teslim", "teslis", "tespih", "tespit", "tesri", "test", "testi", "testis", "tesvit", "tetik", "tetir", "tetkik", "tevabi", "tevali", "tevazu", "tevbih", "tevcih", "tevdi", "tevek", "tevhit", "tevil", "tevki", "tevkif", "tevkil", "tevlit", "tevsi", "tevzi", "teyel", "teyit", "teyp", "teyze", "tez", "tezat", "tezek", "tezene", "tezhip", "tezvir", "tezyif", "tezyin", "tezyit", "tifo", "tiftik", "tik", "tike", "tikel", "tilki", "tilmiz", "tim", "timbal", "timsah", "timsal", "tin", "tiner", "tip", "tipi", "tipik", "tir", "tiraj", "tiran", "tirat", "tire", "tirfil", "tirhos", "tiril", "tirit", "tiriz", "tirlin", "tiroit", "tirpit", "tiryak", "titan", "titiz", "titr", "titrek", "tiz", "tohum", "tok", "toka", "tokat", "tokmak", "toksin", "tokuz", "tokyo", "tol", "tolga", "tomak", "tomar", "tombak", "tombaz", "tombil", "tombul", "tomruk", "ton", "tonaj", "tonga", "tonik", "tonoz", "tonton", "top", "topak", "topal", "topar", "topaz", "topik", "toplam", "toplu", "toplum", "toprak", "toptan", "topuk", "topuz", "tor", "torak", "torba", "torero", "torik", "torlak", "torluk", "torna", "torpil", "tortop", "tortu", "tortul", "torum", "torun", "toryum", "tos", "tost", "tosun", "total", "totem", "toto", "toy", "toyaka", "toyga", "toygar", "toynak", "toz", "tozmak", "trafik", "trafo", "trahom", "trajik", "trake", "trakit", "trampa", "trans", "trap", "trapez", "tras", "trata", "travma", "tren", "trend", "trias", "triko", "trio", "triton", "trok", "trol", "tromp", "troyka", "trup", "tuba", "tufan", "tugay", "tuh", "tuhaf", "tul", "tuluk", "tulum", "tulup", "tulyum", "tuman", "tumba", "tun", "tundra", "tungur", "tur", "tura", "turba", "turgay", "turgor", "turist", "turizm", "turna", "turne", "turp", "turta", "tutak", "tutam", "tutar", "tutkal", "tutku", "tutkun", "tutmak", "tutsak", "tutu", "tutuk", "tutum", "tutya", "tuv", "tuval", "tuz", "tuzak", "tuzla", "ucube", "ucuz", "ufak", "ufarak", "ufuk", "ufunet", "uhde", "ukde", "uknum", "ulak", "ulam", "ulamak", "ulan", "ulema", "ulu", "ulumak", "ulus", "umar", "ummak", "umman", "umre", "umum", "umur", "umut", "unsur", "unvan", "upuslu", "upuzun", "uran", "urba", "urgan", "uruk", "urup", "usare", "uskur", "uskuru", "uslu", "usta", "ustura", "usul", "utku", "utmak", "uvw", "uyak", "uydu", "uygar", "uygun", "uyku", "uyluk", "uymak", "uyruk", "uysal", "uyum", "uyumak", "uyuz", "uzak", "uzamak", "uzay", "uzlet", "uzman", "uzun", "uzuv", "vaat", "vaaz", "vacip", "vade", "vadi", "vaftiz", "vagina", "vagon", "vah", "vaha", "vahdet", "vahi", "vahim", "vahit", "vahiy", "vaiz", "vakar", "vaketa", "vakfe", "vaki", "vakit", "vakum", "vakur", "vakvak", "vale", "valf", "vali", "valide", "valiz", "vals", "vamp", "vampir", "vana", "vandal", "vantuz", "vapur", "var", "varak", "varaka", "varan", "varda", "vargel", "varide", "varil", "varis", "varit", "varmak", "varta", "varyos", "vasat", "vasi", "vat", "vatan", "vatka", "vatman", "vatoz", "vay", "vazife", "vazo", "veba", "vebal", "veca", "vecibe", "vecih", "vecit", "veciz", "vecize", "veda", "vedia", "vefa", "vefat", "vehim", "vekil", "velet", "velev", "veli", "vere", "verem", "verese", "verev", "vergi", "veri", "verici", "verim", "verit", "vermek", "vermut", "vernik", "vesaik", "vesait", "vesika", "vesile", "vetire", "veto", "veya", "vezin", "vezir", "vezne", "vicdan", "vida", "video", "vido", "vikaye", "vikont", "vinter", "vinyet", "vira", "viraj", "viran", "virane", "vire", "virman", "virt", "visal", "viski", "viskoz", "vites", "vitir", "vitray", "vitrin", "viya", "viyak", "viyola", "vize", "vizite", "vizon", "vizyon", "vodvil", "vokal", "vole", "voli", "volkan", "volt", "volta", "voltaj", "vombat", "vonoz", "votka", "vuku", "vukuat", "vukuf", "vulva", "vurgu", "vurgun", "vurmak", "vurtut", "vuru", "vuslat", "vusul", "vuzuh", "yaba", "yaban", "yafa", "yafta", "yahey", "yahni", "yahu", "yahut", "yaka", "yakin", "yakmak", "yakut", "yal", "yalak", "yalaka", "yalan", "yalap", "yalaz", "yallah", "yalman", "yalpa", "yalpak", "yaltak", "yama", "yamak", "yaman", "yamru", "yamuk", "yamyam", "yan", "yanak", "yanal", "yanay", "yani", "yanmak", "yapak", "yapay", "yapboz", "yapmak", "yaprak", "yar", "yara", "yarar", "yarasa", "yarbay", "yarda", "yardak", "yarka", "yarma", "yarmak", "yarpuz", "yas", "yasa", "yasak", "yasal", "yasama", "yasmak", "yat", "yatak", "yatay", "yatmak", "yatuk", "yavan", "yave", "yaver", "yavru", "yavuz", "yay", "yaya", "yayan", "yayla", "yaylak", "yaymak", "yayvan", "yaz", "yazar", "yazboz", "yazma", "yazmak", "yazman", "yedek", "yedi", "yedmek", "yeis", "yek", "yeksan", "yekta", "yel", "yele", "yelek", "yelken", "yelmek", "yelpik", "yeltek", "yelve", "yem", "yemek", "yemeni", "yemin", "yen", "yenge", "yeni", "yenik", "yenmek", "yer", "yerel", "yerey", "yergi", "yerli", "yermek", "yeter", "yeti", "yetik", "yetim", "yetke", "yetki", "yetkin", "yetmek", "yeygi", "yezit", "yine", "yirik", "yirmi", "yitik", "yitmek", "yiv", "yiyici", "yobaz", "yoga", "yogi", "yok", "yoksa", "yoksul", "yoksun", "yol", "yolak", "yolcu", "yolluk", "yolmak", "yolsuz", "yoluk", "yom", "yoma", "yonca", "yonga", "yongar", "yonmak", "yont", "yontu", "yontuk", "yordam", "yorga", "yorgan", "yorgun", "yormak", "yortu", "yorum", "yosma", "yosun", "yoz", "yudum", "yuf", "yufka", "yuha", "yulaf", "yular", "yuma", "yumak", "yummak", "yumru", "yumruk", "yumuk", "yunmak", "yunus", "yurt", "yutak", "yutmak", "yuva", "zaaf", "zafer", "zahir", "zahire", "zahit", "zahmet", "zait", "zakkum", "zalim", "zam", "zaman", "zamane", "zambak", "zamir", "zamk", "zan", "zanaat", "zanka", "zaping", "zapt", "zar", "zarar", "zarf", "zari", "zarif", "zarp", "zart", "zarta", "zat", "zaten", "zati", "zayiat", "zeamet", "zebra", "zehir", "zeki", "zembil", "zemin", "zemzem", "zen", "zenci", "zencir", "zengin", "zenne", "zeplin", "zer", "zerde", "zerk", "zerre", "zerrin", "zeval", "zevat", "zevce", "zevk", "zevzek", "zeybek", "zeyrek", "zeytin", "zibidi", "zifir", "zift", "zigot", "zihaf", "zihin", "zihnen", "zikir", "zikzak", "zil", "zillet", "zilyet", "zimmet", "zina", "zincir", "zindan", "zinde", "zinhar", "zira", "ziraat", "zirve", "zirzop", "ziya", "ziyade", "ziyan", "ziynet", "zoka", "zom", "zona", "zonk", "zoolog", "zor", "zoraki", "zorba", "zorgu", "zorla", "zuhur", "zula", "zulmet", "zurna", "zurt"];
+
+  let mode = 'char';
+
+  // Cryptographically secure random integer in [0, max)
+  function secureRandomInt(max) {
+    const arr = new Uint32Array(1);
+    crypto.getRandomValues(arr);
+    return arr[0] % max;
+  }
+
+  function generatePassword(length, pool) {
+    let result = '';
+    for (let i = 0; i < length; i++) {
+      result += pool[secureRandomInt(pool.length)];
+    }
+    return result;
+  }
+
+  // Sample `count` distinct words without replacement
+  function pickRandomWords(count, list) {
+    const pool = list.slice();
+    const picked = [];
+    for (let i = 0; i < count; i++) {
+      const idx = secureRandomInt(pool.length);
+      picked.push(pool[idx]);
+      pool.splice(idx, 1);
+    }
+    return picked;
+  }
+
+  // entropyBits -> { entropy, level, label, color }
+  function estimateStrength(entropyBits) {
+    const entropy = Math.round(entropyBits);
+    let level, label, color;
+    if (entropy < 40)      { level = 1; label = 'zayıf';     color = 'var(--weak)'; }
+    else if (entropy < 60) { level = 2; label = 'orta';      color = 'var(--mid)'; }
+    else if (entropy < 80) { level = 3; label = 'güçlü';     color = 'var(--accent)'; }
+    else                   { level = 4; label = 'çok güçlü'; color = 'var(--accent)'; }
+    return { entropy, level, label, color };
+  }
+
+  function updateMeter(level, color) {
+    const segs = document.querySelectorAll('#meter-bar .meter-seg');
+    segs.forEach((seg, i) => {
+      if (i < level) {
+        seg.classList.add('on');
+        seg.style.setProperty('--seg-color', color);
+      } else {
+        seg.classList.remove('on');
+      }
+    });
+  }
+
+  function setMode(newMode) {
+    mode = newMode;
+    const charBtn = document.getElementById('mode-char');
+    const wordBtn = document.getElementById('mode-word');
+    charBtn.classList.toggle('active', mode === 'char');
+    wordBtn.classList.toggle('active', mode === 'word');
+    charBtn.setAttribute('aria-pressed', String(mode === 'char'));
+    wordBtn.setAttribute('aria-pressed', String(mode === 'word'));
+    document.getElementById('char-controls').hidden = mode !== 'char';
+    document.getElementById('word-controls').hidden = mode !== 'word';
+    regenerate();
+  }
+
+  function onLengthChange(value) {
+    document.getElementById('length-out').textContent = value;
+    regenerate();
+  }
+
+  function onWordCountChange(value) {
+    document.getElementById('word-count-out').textContent = value;
+    regenerate();
+  }
+
+  function regenerate() {
+    const output = document.getElementById('pw-output');
+    const label = document.getElementById('strength-label');
+
+    if (mode === 'char') {
+      const length = parseInt(document.getElementById('pw-length').value, 10);
+      let pool = '';
+      if (document.getElementById('opt-upper').checked) pool += CHARSETS.upper;
+      if (document.getElementById('opt-lower').checked) pool += CHARSETS.lower;
+      if (document.getElementById('opt-number').checked) pool += CHARSETS.number;
+      if (document.getElementById('opt-symbol').checked) pool += CHARSETS.symbol;
+
+      if (!pool) {
+        output.textContent = 'en az bir karakter türü seçin';
+        label.textContent = '-';
+        updateMeter(0, 'var(--border)');
+        return;
+      }
+
+      output.textContent = generatePassword(length, pool);
+      const s = estimateStrength(length * Math.log2(pool.length));
+      label.textContent = `${s.entropy} bit — ${s.label}`;
+      updateMeter(s.level, s.color);
+    } else {
+      const count = parseInt(document.getElementById('word-count').value, 10);
+      const words = pickRandomWords(count, TR_WORDS);
+      output.textContent = words.join('-');
+      const s = estimateStrength(count * Math.log2(TR_WORDS.length));
+      label.textContent = `${s.entropy} bit — ${s.label}`;
+      updateMeter(s.level, s.color);
+    }
+  }
+
+  function copyPassword() {
+    const text = document.getElementById('pw-output').textContent;
+    if (!text || text === '-' || text === 'en az bir karakter türü seçin') return;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copy-btn');
+      const original = btn.textContent;
+      btn.textContent = 'Kopyalandı';
+      setTimeout(() => { btn.textContent = original; }, 1500);
+    });
+  }
+
+  regenerate();
+</script>
+</body>
+</html>
