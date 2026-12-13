@@ -30,6 +30,7 @@ I have been developing games since an early age, and today I combine that experi
 
 - Received the **Most Original Software Award** at TEKNOFEST 2025 for a 5G indoor positioning system (fingerprinting + multilateration + PyTorch/XGBoost)
 - Served as a board member of the Ergenekon R&D Team and the Data Science Society
+- Holds the Cisco Certified Network Associate (CCNA, 2024) and the TEKNOFEST Achievement Certificate (2025)
 
 ### Technical skills
 
@@ -41,6 +42,18 @@ Daily use of [Arch](https://archlinux.org) and [Fedora](https://fedoraproject.or
 
 # Resume
 
+**Role**  Game Developer
+**Org**  Poder Games
+**Period**  2026 → now
+**Icon**  `Π`
+**Desc**  Part-time, hybrid role at Poder Games working on matchmaking and back-end operations.
+
+**Role**  Intern, Artificial Intelligence
+**Org**  Turkcell, Ankara
+**Period**  Jul – Aug 2026
+**Icon**  `Σ`
+**Desc**  Two-month on-site internship at Turkcell in Ankara, focused on artificial intelligence.
+
 **Role**  Game Developer (Indie)
 **Org**  Self / itch.io
 **Period**  2019 → now
@@ -51,7 +64,7 @@ Daily use of [Arch](https://archlinux.org) and [Fedora](https://fedoraproject.or
 **Org**  Digital Game Design Society, Gazi University
 **Period**  2024 → now
 **Icon**  `Δ`
-**Desc**  Leading a student society of game developers: organising events, game jams and workshops, and supporting project delivery.
+**Desc**  Board member since May 2024, Chairman since January 2026. Leading a student society of game developers: organising events, game jams and workshops, and supporting project delivery.
 
 **Role**  Researcher & Chip Designer
 **Org**  Ergenekon R&D Team
@@ -59,17 +72,23 @@ Daily use of [Arch](https://archlinux.org) and [Fedora](https://fedoraproject.or
 **Icon**  `φ`
 **Desc**  Transmon qubit analysis tooling and superconducting chip design for TEKNOFEST 2026.
 
-**Role**  ML / 5G Systems Developer
-**Org**  TEKNOFEST 2025 team
-**Period**  2024 – 2025
+**Role**  Field Analyst, 5G Systems Developer
+**Org**  Ergenekon R&D Team, TEKNOFEST 2025
+**Period**  Mar – Aug 2025
 **Icon**  `⌖`
-**Desc**  Indoor 5G positioning with fingerprinting, multilateration and boosted tree ensembles. Won Most Original Software Award, 5th place nationally.
+**Desc**  KIZILYEL project: indoor 5G positioning with fingerprinting, multilateration and boosted tree ensembles. Won Most Original Software Award, 5th place nationally.
 
 **Role**  Industrial Software Engineer (Intern)
 **Org**  Tok-Stock / HYUNDAI-BUMIN
 **Period**  2025
 **Icon**  `⬢`
 **Desc**  Stock-management system in Dockerized PHP + MariaDB + NGINX, and hybrid Linux support.
+
+**Role**  Information Technology Intern
+**Org**  Iskur (Agency of Employment), Ankara
+**Period**  Mar – Jun 2025
+**Icon**  `Ω`
+**Desc**  Part-time, on-site IT internship in Çankaya, Ankara, working with data analysis and databases.
 
 **Role**  Student, Computer Engineering
 **Org**  Gazi University, Ankara
@@ -81,7 +100,7 @@ Daily use of [Arch](https://archlinux.org) and [Fedora](https://fedoraproject.or
 
 **Email**  (placeholder)
 **GitHub**  https://github.com/mmuradc
-**LinkedIn**  (placeholder)
+**LinkedIn**  https://www.linkedin.com/in/muhammed-murad-chamaa-a4216b28a
 **itch.io**  (placeholder)
 
 # Research
@@ -112,6 +131,17 @@ _assets/tok_stock_preview.jpg
 Industrial stock management system with Dockerized services (ZenCart, MariaDB, NGINX). Hybrid Linux support.
 **Technologies**
 PHP, Docker, MariaDB
+
+**Name**
+llama-cpp-integrations
+**Thumbnail**
+_assets/llama_cpp_integrations_logo.png
+**Description**
+An expansion pack for llama.cpp. Adds more to its web interface, especially for using models through their APIs, and still ships through llama-server. Free and open source (MIT).
+**Technologies**
+C++, Python, TypeScript, Svelte
+**Link**
+llama.html
 
 # Games
 

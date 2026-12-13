@@ -2,14 +2,16 @@
 (function () {
   'use strict';
   function card(item) {
-    const pending = (window.MMC_I18N ? MMC_I18N.t('game.artpending') : 'art pending');
+    const hue = [...item.name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+    const initial = ([...item.name.trim()][0] || '?').toUpperCase();
+    const tile = `<div class="px-placeholder" style="--h:${hue}"><b>${initial}</b></div>`;
     const bad = !item.thumbnail || /^\(placeholder.*\)$/.test(item.thumbnail);
     const shot = bad
-      ? `<div class="px-placeholder"><span>${item.name}</span><br/>${pending}</div>`
-      : `<img src="${item.thumbnail}" loading="lazy" alt="${item.name} screenshot" onerror="this.closest('.shot').innerHTML='<div class=px-placeholder><span>${item.name}</span><br/>${pending}</div>'"/>`;
+      ? tile
+      : `<img src="${item.thumbnail}" loading="lazy" alt="${item.name} screenshot" onerror="this.closest('.shot').innerHTML=this.closest('.shot').dataset.fallback" />`;
     return `
-      <a class="card" href="#" onclick="return false">
-        <div class="shot">${shot}</div>
+      <a class="card" ${item.link ? `href="${item.link}"` : 'href="#" onclick="return false"'}>
+        <div class="shot" data-fallback="${tile.replace(/"/g, '&quot;')}">${shot}</div>
         <div class="meta">
           <div class="name">${item.name}</div>
           <div class="desc">${item.description}</div>

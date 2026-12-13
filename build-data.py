@@ -177,6 +177,7 @@ def main() -> int:
             "thumbnail": read_field(b, "Thumbnail"),
             "description": read_field(b, "Description"),
             "technologies": split_list(read_field(b, "Technologies")),
+            "link": read_field(b, "Link"),
         })
     check_art(games + research)
 

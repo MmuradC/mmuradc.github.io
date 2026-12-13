@@ -105,13 +105,15 @@ a:hover { text-decoration: underline; }
   gap: 9px;
   padding-right: 10px;
 }
-/* the ampersand mark next to the brand text */
-.site-nav .brand-mark {
-  width: 20px;
-  height: 20px;
+/* the MmuradC wordmark */
+.site-nav .brand-logo {
+  height: 22px;
+  width: auto;
   display: block;
   image-rendering: auto;
+  transition: filter .15s;
 }
+.site-nav .brand:hover .brand-logo { filter: brightness(1.2); }
 .site-nav .brand:hover { text-decoration: none; color: var(--pg-accent); }
 
 .site-nav .spacer { flex: 1; }
@@ -353,17 +355,22 @@ html[dir="rtl"] .md ul { margin-right: 4px; }
 .sfx-toggle:focus-visible { outline: 2px solid var(--pg-accent); outline-offset: 2px; }
 .sfx-toggle.off { color: #7d8d9e; }
 
-/* pixel-art placeholder tile used when a thumbnail is missing */
+/* tile used when a project has no thumbnail: a soft gradient (hue set per
+   project from its name) with the project's initial */
 .px-placeholder {
   display: flex; align-items: center; justify-content: center;
   aspect-ratio: 16 / 10;
   background:
-    repeating-conic-gradient(var(--pg-surface) 0% 25%, var(--pg-border) 0% 50%)
-    0 0 / 16px 16px;
-  color: var(--pg-dim);
+    radial-gradient(120% 90% at 20% 0%, hsl(var(--h, 215) 55% 26% / .95), transparent 70%),
+    linear-gradient(145deg, hsl(var(--h, 215) 45% 14%), hsl(calc(var(--h, 215) + 40) 50% 9%));
+}
+.px-placeholder b {
   font-family: var(--font-pixel);
-  font-size: 9px;
-  image-rendering: pixelated;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  color: hsl(var(--h, 215) 80% 78% / .55);
+  text-shadow: 0 2px 24px hsl(var(--h, 215) 90% 60% / .35);
 }
 
 img { image-rendering: pixelated; }
@@ -401,6 +408,8 @@ img { image-rendering: pixelated; }
   overflow: hidden;
   backdrop-filter: blur(12px);
   text-decoration: none;
+  display: flex;
+  flex-direction: column;
   transition: transform .18s ease, border-color .18s, box-shadow .18s;
 }
 .card::after {
@@ -420,7 +429,7 @@ img { image-rendering: pixelated; }
 .card .shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter .15s; }
 .card:hover .shot img { filter: brightness(1.12) saturate(1.08); }
 
-.card .meta { padding: 16px 18px 18px; }
+.card .meta { padding: 16px 18px 18px; flex: 1; display: flex; flex-direction: column; }
 .card .name {
   font-family: var(--font-pixel);
   font-size: 11px;
@@ -442,10 +451,10 @@ img { image-rendering: pixelated; }
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.card .tech { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.card .tech { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 12px; }
 .card .tech span {
   font-family: var(--font-pixel);
-  font-size: 7px;
+  font-size: 9px;
   color: var(--pg-accent2);
   background: rgba(255, 193, 0, .07);
   border: 1px solid rgba(238, 230, 200, .14);
@@ -453,6 +462,3 @@ img { image-rendering: pixelated; }
   padding: 4px 7px;
 }
 
-/* long names and "art pending" sit on two lines */
-.px-placeholder { flex-direction: column; gap: 4px; text-align: center; padding: 12px; }
-.px-placeholder br { display: none; }

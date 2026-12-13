@@ -10,8 +10,22 @@ window.SITE_DATA = {
       "Godot > C++, GDScript"
     ]
   },
-  "about_md": "## Hello, I'm Murad\n\nI am a computer engineering student at Gazi University working across game development, machine learning and quantum computing research.\n\nI have been developing games since an early age, and today I combine that experience with an engineering and research background.\n\n### Current focus\n\n- Developing a multiplayer, physics-based platformer\n- Designing superconducting quantum chips (transmon qubits) for TEKNOFEST 2026\n- Chairing the Digital Game Design Society at Gazi University\n\n### Experience & achievements\n\n- Received the **Most Original Software Award** at TEKNOFEST 2025 for a 5G indoor positioning system (fingerprinting + multilateration + PyTorch/XGBoost)\n- Served as a board member of the Ergenekon R&D Team and the Data Science Society\n\n### Technical skills\n\nGame development with Unity 6 and Godot 4; machine learning with Python.\n\nDaily use of [Arch](https://archlinux.org) and [Fedora](https://fedoraproject.org) Linux.\n\n**Languages:** Turkish (native), English (C1), Arabic (B1).",
+  "about_md": "## Hello, I'm Murad\n\nI am a computer engineering student at Gazi University working across game development, machine learning and quantum computing research.\n\nI have been developing games since an early age, and today I combine that experience with an engineering and research background.\n\n### Current focus\n\n- Developing a multiplayer, physics-based platformer\n- Designing superconducting quantum chips (transmon qubits) for TEKNOFEST 2026\n- Chairing the Digital Game Design Society at Gazi University\n\n### Experience & achievements\n\n- Received the **Most Original Software Award** at TEKNOFEST 2025 for a 5G indoor positioning system (fingerprinting + multilateration + PyTorch/XGBoost)\n- Served as a board member of the Ergenekon R&D Team and the Data Science Society\n- Holds the Cisco Certified Network Associate (CCNA, 2024) and the TEKNOFEST Achievement Certificate (2025)\n\n### Technical skills\n\nGame development with Unity 6 and Godot 4; machine learning with Python.\n\nDaily use of [Arch](https://archlinux.org) and [Fedora](https://fedoraproject.org) Linux.\n\n**Languages:** Turkish (native), English (C1), Arabic (B1).",
   "resume": [
+    {
+      "role": "Game Developer",
+      "org": "Poder Games",
+      "period": "2026 → now",
+      "icon": "`Π`",
+      "desc": "Part-time, hybrid role at Poder Games working on matchmaking and back-end operations."
+    },
+    {
+      "role": "Intern, Artificial Intelligence",
+      "org": "Turkcell, Ankara",
+      "period": "Jul – Aug 2026",
+      "icon": "`Σ`",
+      "desc": "Two-month on-site internship at Turkcell in Ankara, focused on artificial intelligence."
+    },
     {
       "role": "Game Developer (Indie)",
       "org": "Self / itch.io",
@@ -24,7 +38,7 @@ window.SITE_DATA = {
       "org": "Digital Game Design Society, Gazi University",
       "period": "2024 → now",
       "icon": "`Δ`",
-      "desc": "Leading a student society of game developers: organising events, game jams and workshops, and supporting project delivery."
+      "desc": "Board member since May 2024, Chairman since January 2026. Leading a student society of game developers: organising events, game jams and workshops, and supporting project delivery."
     },
     {
       "role": "Researcher & Chip Designer",
@@ -34,11 +48,11 @@ window.SITE_DATA = {
       "desc": "Transmon qubit analysis tooling and superconducting chip design for TEKNOFEST 2026."
     },
     {
-      "role": "ML / 5G Systems Developer",
-      "org": "TEKNOFEST 2025 team",
-      "period": "2024 – 2025",
+      "role": "Field Analyst, 5G Systems Developer",
+      "org": "Ergenekon R&D Team, TEKNOFEST 2025",
+      "period": "Mar – Aug 2025",
       "icon": "`⌖`",
-      "desc": "Indoor 5G positioning with fingerprinting, multilateration and boosted tree ensembles. Won Most Original Software Award, 5th place nationally."
+      "desc": "KIZILYEL project: indoor 5G positioning with fingerprinting, multilateration and boosted tree ensembles. Won Most Original Software Award, 5th place nationally."
     },
     {
       "role": "Industrial Software Engineer (Intern)",
@@ -46,6 +60,13 @@ window.SITE_DATA = {
       "period": "2025",
       "icon": "`⬢`",
       "desc": "Stock-management system in Dockerized PHP + MariaDB + NGINX, and hybrid Linux support."
+    },
+    {
+      "role": "Information Technology Intern",
+      "org": "Iskur (Agency of Employment), Ankara",
+      "period": "Mar – Jun 2025",
+      "icon": "`Ω`",
+      "desc": "Part-time, on-site IT internship in Çankaya, Ankara, working with data analysis and databases."
     },
     {
       "role": "Student, Computer Engineering",
@@ -58,7 +79,7 @@ window.SITE_DATA = {
   "links": {
     "Email": "(placeholder)",
     "GitHub": "https://github.com/mmuradc",
-    "LinkedIn": "(placeholder)",
+    "LinkedIn": "https://www.linkedin.com/in/muhammed-murad-chamaa-a4216b28a",
     "itch.io": "(placeholder)"
   },
   "games": [
@@ -171,7 +192,8 @@ window.SITE_DATA = {
       "technologies": [
         "QisKit",
         "Python"
-      ]
+      ],
+      "link": ""
     },
     {
       "name": "5G Model-Based Positioning",
@@ -181,7 +203,8 @@ window.SITE_DATA = {
         "Python",
         "XGBoost",
         "PyTorch"
-      ]
+      ],
+      "link": ""
     },
     {
       "name": "Tok-Stock Management",
@@ -192,7 +215,20 @@ window.SITE_DATA = {
         "Docker",
         "MariaDB"
       ],
+      "link": "",
       "missing": "_assets/tok_stock_preview.jpg"
+    },
+    {
+      "name": "llama-cpp-integrations",
+      "thumbnail": "_assets/llama_cpp_integrations_logo.png",
+      "description": "An expansion pack for llama.cpp. Adds more to its web interface, especially for using models through their APIs, and still ships through llama-server. Free and open source (MIT).",
+      "technologies": [
+        "C++",
+        "Python",
+        "TypeScript",
+        "Svelte"
+      ],
+      "link": "llama.html"
     }
   ]
 };
