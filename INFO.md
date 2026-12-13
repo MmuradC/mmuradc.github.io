@@ -131,6 +131,30 @@ C++, Python, TypeScript, Svelte
 **Link**
 llama.html
 
+# Projects
+
+**Name**
+Kanca
+**Thumbnail**
+(placeholder)
+**Description**
+Live Blender to Godot cutscene transfer and glTF bake tool. Keeps camera cuts and NLA timing without reloading the scene. Working prototype.
+**Technologies**
+Python, GDScript, Blender
+**Link**
+https://github.com/MmuradC/Kanca-Tool
+
+**Name**
+WiZ Lamp GUI
+**Thumbnail**
+(placeholder)
+**Description**
+A small web interface for controlling WiZ lamps over the local network. One Python file and one HTML page, no cloud account needed. Unofficial.
+**Technologies**
+Python, HTML
+**Link**
+https://github.com/MmuradC/wizlamp-gui
+
 # Games
 
 **Name**

@@ -11,8 +11,8 @@ Run this after every INFO.md edit:
     python3 build-data.py
 
 Sections parsed:  # Profile, # About (free Markdown), # Resume (Role/Org/
-Period/Icon/Desc blocks), # Links, # Research, # Games (Name/Thumbnail/
-Description/Technologies blocks).
+Period/Icon/Desc blocks), # Links, # Research, # Projects, # Games (Name/Thumbnail/
+Description/Technologies/Link blocks), # Projects (same blocks as Research).
 
 Exits non-zero only if the hero photo is missing -- that one makes every page
 look broken. Missing project art is a warning; those cards fall back to a
@@ -169,17 +169,22 @@ def main() -> int:
         }
         games.append(pipeline_stub)
 
-    research = []
-    for b in item_blocks(split_heading(text, "Research")):
-        name = b.lstrip("\n").split("\n", 1)[0].strip()
-        research.append({
-            "name": name,
-            "thumbnail": read_field(b, "Thumbnail"),
-            "description": read_field(b, "Description"),
-            "technologies": split_list(read_field(b, "Technologies")),
-            "link": read_field(b, "Link"),
-        })
-    check_art(games + research)
+    def card_list(heading):
+        items = []
+        for b in item_blocks(split_heading(text, heading)):
+            name = b.lstrip("\n").split("\n", 1)[0].strip()
+            items.append({
+                "name": name,
+                "thumbnail": read_field(b, "Thumbnail"),
+                "description": read_field(b, "Description"),
+                "technologies": split_list(read_field(b, "Technologies")),
+                "link": read_field(b, "Link"),
+            })
+        return items
+
+    research = card_list("Research")
+    projects = card_list("Projects")
+    check_art(games + research + projects)
 
     data = {
         "profile": profile,
@@ -188,6 +193,7 @@ def main() -> int:
         "links": parse_links(links_section),
         "games": games,
         "research": research,
+        "projects": projects,
     }
 
     TARGET.write_text(
@@ -199,7 +205,7 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    print(f"data.js written: {len(games)} games, {len(research)} research items, "
+    print(f"data.js written: {len(games)} games, {len(research)} research items, {len(projects)} projects, "
           f"{len(data['resume'])} resume entries")
 
     return 0

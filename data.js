@@ -216,5 +216,28 @@ window.SITE_DATA = {
       ],
       "link": "llama.html"
     }
+  ],
+  "projects": [
+    {
+      "name": "Kanca",
+      "thumbnail": "(placeholder)",
+      "description": "Live Blender to Godot cutscene transfer and glTF bake tool. Keeps camera cuts and NLA timing without reloading the scene. Working prototype.",
+      "technologies": [
+        "Python",
+        "GDScript",
+        "Blender"
+      ],
+      "link": "https://github.com/MmuradC/Kanca-Tool"
+    },
+    {
+      "name": "WiZ Lamp GUI",
+      "thumbnail": "(placeholder)",
+      "description": "A small web interface for controlling WiZ lamps over the local network. One Python file and one HTML page, no cloud account needed. Unofficial.",
+      "technologies": [
+        "Python",
+        "HTML"
+      ],
+      "link": "https://github.com/MmuradC/wizlamp-gui"
+    }
   ]
 };

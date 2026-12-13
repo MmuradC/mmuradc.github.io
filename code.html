@@ -137,6 +137,11 @@
       <h2 class="group-title"><span data-i18n="game.research">RESEARCH</span> <span class="count" id="research-count"></span></h2>
       <div class="grid" id="research-grid"></div>
     </section>
+
+    <section class="research">
+      <h2 class="group-title"><span data-i18n="code.projects">PROJECTS</span> <span class="count" id="projects-count"></span></h2>
+      <div class="grid" id="projects-grid"></div>
+    </section>
   </main>
 
 <script src="assets/js/transitions.js"></script>
@@ -157,6 +162,16 @@
   };
   research();
   document.addEventListener('mmc:lang', research);
+
+  /* project cards (open-source tools, each linking to its repository) */
+  const projects = () => {
+    const list = D.projects || [];
+    document.getElementById('projects-grid').innerHTML = list.map(MMC_CARD).join('');
+    document.getElementById('projects-count').textContent = '[' + list.length + ']';
+    document.getElementById('projects-grid').closest('section').hidden = !list.length;
+  };
+  projects();
+  document.addEventListener('mmc:lang', projects);
 
   /* ── resume rows ─────────────────────────────────────────── */
   const rowsEl = document.getElementById('resume-rows');
