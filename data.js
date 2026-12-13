@@ -159,15 +159,6 @@ window.SITE_DATA = {
         "Unity",
         "C#"
       ]
-    },
-    {
-      "name": "Ludus Digital Game",
-      "thumbnail": "(placeholder)",
-      "description": "Comprehensive database project for a digital game platform. Designed for scalability and performance.",
-      "technologies": [
-        "SQL",
-        "Database Design"
-      ]
     }
   ],
   "research": [
@@ -238,6 +229,16 @@ window.SITE_DATA = {
         "HTML"
       ],
       "link": "https://github.com/MmuradC/wizlamp-gui"
+    },
+    {
+      "name": "Ludus Digital Game",
+      "thumbnail": "(placeholder)",
+      "description": "Comprehensive database project for a digital game platform. Designed for scalability and performance.",
+      "technologies": [
+        "SQL",
+        "Database Design"
+      ],
+      "link": ""
     }
   ]
 };

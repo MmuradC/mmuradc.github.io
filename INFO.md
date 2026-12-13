@@ -155,6 +155,15 @@ Python, HTML
 **Link**
 https://github.com/MmuradC/wizlamp-gui
 
+**Name**
+Ludus Digital Game
+**Thumbnail**
+(placeholder)
+**Description**
+Comprehensive database project for a digital game platform. Designed for scalability and performance.
+**Technologies**
+SQL, Database Design
+
 # Games
 
 **Name**
@@ -246,12 +255,3 @@ Ronin Boss Fight
 Stylized 3D boss fight game. Face off against a powerful Ronin in a beautiful, atmospheric environment.
 **Technologies**
 Unity, C#
-
-**Name**
-Ludus Digital Game
-**Thumbnail**
-(placeholder)
-**Description**
-Comprehensive database project for a digital game platform. Designed for scalability and performance.
-**Technologies**
-SQL, Database Design
