@@ -426,6 +426,13 @@ img { image-rendering: pixelated; }
 .card .shot { aspect-ratio: 16/10; border-bottom: 1px solid rgba(238, 230, 200, .10); overflow: hidden; background: #070b11; }
 .card .shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter .15s; }
 .card:hover .shot img { filter: brightness(1.12) saturate(1.08); }
+/* square images (logos, icons) are shown whole on a soft tile instead of being cropped */
+.card .shot img.contain {
+  object-fit: contain;
+  padding: 10%;
+  image-rendering: auto;
+  background: radial-gradient(90% 90% at 50% 40%, #1b2230, #0b0f16);
+}
 
 .card .meta { padding: 16px 18px 18px; flex: 1; display: flex; flex-direction: column; }
 .card .name {

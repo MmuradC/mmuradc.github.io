@@ -8,7 +8,7 @@
     const bad = !item.thumbnail || /^\(placeholder.*\)$/.test(item.thumbnail);
     const shot = bad
       ? tile
-      : `<img src="${item.thumbnail}" loading="lazy" alt="${item.name} screenshot" onerror="this.closest('.shot').innerHTML=this.closest('.shot').dataset.fallback" />`;
+      : `<img src="${item.thumbnail}" loading="lazy" alt="${item.name} screenshot" onload="if(this.naturalWidth/this.naturalHeight<1.3)this.classList.add('contain')" onerror="this.closest('.shot').innerHTML=this.closest('.shot').dataset.fallback" />`;
     return `
       <a class="card" ${item.link ? `href="${item.link}"` : 'href="#" onclick="return false"'}>
         <div class="shot" data-fallback="${tile.replace(/"/g, '&quot;')}">${shot}</div>
