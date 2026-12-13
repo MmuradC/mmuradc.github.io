@@ -105,13 +105,6 @@ a:hover { text-decoration: underline; }
   gap: 9px;
   padding-right: 10px;
 }
-/* the ampersand mark next to the brand text */
-.site-nav .brand-mark {
-  width: 20px;
-  height: 20px;
-  display: block;
-  image-rendering: auto;
-}
 .site-nav .brand:hover { text-decoration: none; color: var(--pg-accent); }
 
 .site-nav .spacer { flex: 1; }
