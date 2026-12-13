@@ -105,15 +105,13 @@ a:hover { text-decoration: underline; }
   gap: 9px;
   padding-right: 10px;
 }
-/* the MmuradC wordmark */
-.site-nav .brand-logo {
-  height: 22px;
-  width: auto;
+/* the ampersand mark next to the brand text */
+.site-nav .brand-mark {
+  width: 20px;
+  height: 20px;
   display: block;
   image-rendering: auto;
-  transition: filter .15s;
 }
-.site-nav .brand:hover .brand-logo { filter: brightness(1.2); }
 .site-nav .brand:hover { text-decoration: none; color: var(--pg-accent); }
 
 .site-nav .spacer { flex: 1; }
