@@ -231,7 +231,6 @@ a:hover { text-decoration: underline; }
   border-color: color-mix(in srgb, var(--pg-accent) 35%, transparent);
 }
 .lang-btn:focus-visible { outline: 2px solid var(--pg-accent); outline-offset: 2px; }
-.lang-btn .lang-globe { font-size: 10px; line-height: 1; }
 .lang-btn .lang-chev { transition: transform .18s; opacity: .8; }
 .lang-btn[aria-expanded="true"] .lang-chev { transform: rotate(180deg); }
 .lang-cur { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -314,7 +313,6 @@ html[dir="rtl"] .lang-float { right: auto; left: calc(4.5vw + 10px); }
 }
 .lang-float .lang-btn:hover,
 .lang-float .lang-btn[aria-expanded="true"] { background: none; color: var(--pg-accent); }
-.lang-float .lang-globe { display: none; }
 
 @media (max-width: 760px) {
   .lang-float { top: 12px; right: 14px; }

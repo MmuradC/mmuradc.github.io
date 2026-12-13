@@ -902,8 +902,7 @@
     btn.id = 'lang-select';
     btn.setAttribute('aria-haspopup', 'listbox');
     btn.setAttribute('aria-expanded', 'false');
-    btn.innerHTML = '<span class="lang-globe" aria-hidden="true">◇</span>' +
-                    '<span class="lang-cur"></span>' +
+    btn.innerHTML = '<span class="lang-cur"></span>' +
                     '<svg class="lang-chev" width="9" height="6" viewBox="0 0 9 6" aria-hidden="true">' +
                     '<path d="M1 1l3.5 3.5L8 1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     wrap.appendChild(btn);
