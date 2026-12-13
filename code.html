@@ -33,76 +33,6 @@
       padding: 90px 24px 70px;
     }
 
-    /* ── resume rows, each opening its description ── */
-    .resume {
-      padding: 22px 26px 26px;
-      background: rgba(8, 13, 20, .5);
-      border: 1px solid rgba(238, 230, 200, .12);
-      border-radius: 14px;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 18px 40px -18px rgba(0,0,0,.7);
-    }
-    .resume h2.section-title { margin-top: 0; }
-    .rows { display: flex; flex-direction: column; gap: 10px; }
-    /* two panes: the list of entries on the left, the selected entry on the right */
-    .resume-body {
-      display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-      gap: 22px;
-      align-items: start;
-    }
-    .rows { display: flex; flex-direction: column; gap: 4px; }
-    .rows button.row {
-      display: flex; align-items: center; gap: 14px;
-      width: 100%;
-      text-align: left;
-      background: none;
-      border: 1px solid transparent;
-      border-radius: 11px;
-      color: var(--pg-text);
-      font-family: var(--font-mono);
-      font-size: 18px;
-      padding: 9px 12px;
-      cursor: pointer;
-      transition: background .12s, border-color .12s;
-    }
-    .rows button.row:hover { background: rgba(255, 255, 255, .045); }
-    .rows button.row:focus-visible { outline: 2px solid var(--pg-accent); outline-offset: 2px; }
-    .rows button.row.active { background: rgba(255, 193, 0, .09); border-color: rgba(255, 193, 0, .34); }
-    .rows .row-name { flex: 1; min-width: 0; line-height: 1.3; }
-    .rows .row-name b { display: block; font-weight: normal; color: var(--pg-text); }
-    .rows button.row.active .row-name b { color: var(--pg-accent); }
-    .rows .row-name small { color: var(--pg-dim); font-size: 15px; }
-
-    /* the selected entry stays in view while the list scrolls */
-    .desc-box {
-      position: sticky;
-      top: 84px;
-      background: rgba(8, 13, 20, .56);
-      border: 1px solid rgba(238, 230, 200, .12);
-      border-radius: 12px;
-      backdrop-filter: blur(12px);
-      padding: 22px 24px 26px;
-      max-height: calc(100vh - 110px);
-      overflow-y: auto;
-    }
-    .desc-box .role-line {
-      font-family: var(--font-pixel);
-      font-size: 22px;
-      line-height: 1.3;
-      color: var(--pg-accent);
-      margin-bottom: 4px;
-    }
-    .desc-box .role-line .org { display: block; font-size: 16px; color: var(--pg-text); margin-top: 4px; }
-    .desc-box .role-line .period { display: block; font-size: 14px; color: var(--pg-dim); margin-top: 2px; }
-    .desc-box hr { border: 0; border-top: 1px solid rgba(238, 230, 200, .12); margin: 16px 0; }
-    .desc-box p#desc-text { font-size: 19px; line-height: 1.55; color: var(--pg-text); }
-
-    @media (max-width: 760px) {
-      .resume-body { grid-template-columns: 1fr; }
-      .desc-box { position: static; max-height: none; }
-    }
-
     .research { min-width: 0; margin-top: 18px; }
     .research .group-title { margin-top: 8px; }
 
@@ -121,17 +51,7 @@
   </nav>
 
   <main class="wrap">
-    <section class="resume">
-      <h1 class="page-title"><span data-i18n="code.heading">CODE</span></h1>
-      <div class="resume-body">
-        <div class="rows" id="resume-rows"></div>
-        <aside class="desc-box" id="desc-box" tabindex="0" aria-live="polite">
-          <p class="role-line" id="desc-role"></p>
-          <hr/>
-          <p id="desc-text"></p>
-        </aside>
-      </div>
-    </section>
+    <h1 class="page-title"><span data-i18n="code.heading">CODE</span></h1>
 
     <section class="research">
       <h2 class="group-title"><span data-i18n="game.research">RESEARCH</span> <span class="count" id="research-count"></span></h2>
@@ -172,34 +92,6 @@
   };
   projects();
   document.addEventListener('mmc:lang', projects);
-
-  /* ── resume rows ─────────────────────────────────────────── */
-  const rowsEl = document.getElementById('resume-rows');
-  const descRole = document.getElementById('desc-role');
-  const descText = document.getElementById('desc-text');
-  const descBox  = document.getElementById('desc-box');
-
-  rowsEl.innerHTML = D.resume.map((r, i) => `
-    <button class="row" data-i="${i}" data-sfx="select">
-      <span class="row-name"><b>${r.role}</b><small>${r.org} · ${r.period}</small></span>
-    </button>`).join('');
-
-  function selectRow(btn) {
-    for (const b of rowsEl.children) b.classList.remove('active');
-    btn.classList.add('active');
-    const r = D.resume[+btn.dataset.i];
-    descRole.innerHTML = `${r.role}<span class="org">${r.org}</span><span class="period">${r.period}</span>`;
-    descText.textContent = r.desc;
-    descBox.scrollTop = 0;
-  }
-  rowsEl.addEventListener('click', ev => {
-    const btn = ev.target.closest('.row');
-    if (!btn) return;
-    selectRow(btn);
-    if (matchMedia('(max-width: 760px)').matches) descBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  });
-  /* open the first entry so the description box is never empty */
-  if (rowsEl.firstElementChild) selectRow(rowsEl.firstElementChild);
 
 })();
 </script>
