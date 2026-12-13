@@ -16,25 +16,27 @@ Unity > C#; Godot > C++, GDScript
 
 ## Hello, I'm Murad
 
-I am a computer engineering student at Gazi University working across game development, machine learning and quantum computing research.
+I am a computer engineering student at Gazi University (GPA 3.50/4.00) working across game development, machine learning and quantum computing research.
 
-I have been developing games since an early age, and today I combine that experience with an engineering and research background.
+I build games and data-driven solutions, from a brutally difficult 2D golf game in Unity 6 to a time-manipulation platformer in Godot 4, published on itch.io. Today I combine that experience with an engineering and research background.
 
 ### Current focus
 
-- Developing a multiplayer, physics-based platformer
+- Working as a Game Developer at Poder Games (matchmaking and back-end operations)
+- Developing a Terraria-style procedural side-scroller
 - Designing superconducting quantum chips (transmon qubits) for TEKNOFEST 2026
-- Chairing the Digital Game Design Society at Gazi University
+- Chairman of the Digital Game Design Society at Gazi University
 
 ### Experience & achievements
 
-- Received the **Most Original Software Award** at TEKNOFEST 2025 for a 5G indoor positioning system (fingerprinting + multilateration + PyTorch/XGBoost)
+- Received the **Most Original Software Award** at TEKNOFEST 2025 for a 5G indoor positioning system (fingerprinting + multilateration + PyTorch/XGBoost) that improved positioning accuracy by 70% and placed 5th nationally
+- Interned in artificial intelligence at Turkcell in Ankara (summer 2026)
 - Served as a board member of the Ergenekon R&D Team and the Data Science Society
 - Holds the Cisco Certified Network Associate (CCNA, 2024) and the TEKNOFEST Achievement Certificate (2025)
 
 ### Technical skills
 
-Game development with Unity 6 and Godot 4; machine learning with Python.
+Game development with Unity 6 and Godot 4; machine learning with Python and PyTorch; C/C++.
 
 Daily use of [Arch](https://archlinux.org) and [Fedora](https://fedoraproject.org) Linux.
 
