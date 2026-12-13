@@ -66,23 +66,11 @@ Daily use of [Arch](https://archlinux.org) and [Fedora](https://fedoraproject.or
 **Icon**  `Δ`
 **Desc**  Board member since May 2024, Chairman since January 2026. Leading a student society of game developers: organising events, game jams and workshops, and supporting project delivery.
 
-**Role**  Researcher & Chip Designer
-**Org**  Ergenekon R&D Team
-**Period**  2025 → now
-**Icon**  `φ`
-**Desc**  Transmon qubit analysis tooling and superconducting chip design for TEKNOFEST 2026.
-
 **Role**  Field Analyst, 5G Systems Developer
 **Org**  Ergenekon R&D Team, TEKNOFEST 2025
 **Period**  Mar – Aug 2025
 **Icon**  `⌖`
 **Desc**  KIZILYEL project: indoor 5G positioning with fingerprinting, multilateration and boosted tree ensembles. Won Most Original Software Award, 5th place nationally.
-
-**Role**  Industrial Software Engineer (Intern)
-**Org**  Tok-Stock / HYUNDAI-BUMIN
-**Period**  2025
-**Icon**  `⬢`
-**Desc**  Stock-management system in Dockerized PHP + MariaDB + NGINX, and hybrid Linux support.
 
 **Role**  Information Technology Intern
 **Org**  Iskur (Agency of Employment), Ankara

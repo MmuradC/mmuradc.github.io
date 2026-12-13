@@ -41,25 +41,11 @@ window.SITE_DATA = {
       "desc": "Board member since May 2024, Chairman since January 2026. Leading a student society of game developers: organising events, game jams and workshops, and supporting project delivery."
     },
     {
-      "role": "Researcher & Chip Designer",
-      "org": "Ergenekon R&D Team",
-      "period": "2025 → now",
-      "icon": "`φ`",
-      "desc": "Transmon qubit analysis tooling and superconducting chip design for TEKNOFEST 2026."
-    },
-    {
       "role": "Field Analyst, 5G Systems Developer",
       "org": "Ergenekon R&D Team, TEKNOFEST 2025",
       "period": "Mar – Aug 2025",
       "icon": "`⌖`",
       "desc": "KIZILYEL project: indoor 5G positioning with fingerprinting, multilateration and boosted tree ensembles. Won Most Original Software Award, 5th place nationally."
-    },
-    {
-      "role": "Industrial Software Engineer (Intern)",
-      "org": "Tok-Stock / HYUNDAI-BUMIN",
-      "period": "2025",
-      "icon": "`⬢`",
-      "desc": "Stock-management system in Dockerized PHP + MariaDB + NGINX, and hybrid Linux support."
     },
     {
       "role": "Information Technology Intern",
