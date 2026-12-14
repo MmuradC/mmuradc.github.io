@@ -108,13 +108,13 @@
       <h2 data-t="features">Features</h2>
       <div class="grid">
         <div class="card"><b data-t="f1">API providers</b><span data-t="d1">Use remote models next to your local ones, and pin the ones you want.</span></div>
-        <div class="card"><b data-t="f2">Workspaces</b><span data-t="d2">Projects with their own instructions and memories, and incognito chats.</span></div>
+        <div class="card"><b data-t="f2">Group settings</b><span data-t="d2">Instructions, memories, working directory and model for llama.cpp's Groups, and incognito chats.</span></div>
         <div class="card"><b data-t="f3">Side sections</b><span data-t="d3">Reasoning, running work and media beside the chat.</span></div>
-        <div class="card"><b data-t="f4">Device sync</b><span data-t="d4">Conversations and projects shared between your devices, and tools on remote machines.</span></div>
+        <div class="card"><b data-t="f4">Device sync</b><span data-t="d4">Conversations and groups shared between your devices, and tools on remote machines.</span></div>
         <div class="card"><b data-t="f5">Notifications</b><span data-t="d5">Know when a reply is ready or waits for you.</span></div>
         <div class="card"><b data-t="f6">Skills and memory</b><span data-t="d6">Add, edit and delete skills; the model keeps notes between chats.</span></div>
         <div class="card"><b data-t="f7">Split screen</b><span data-t="d7">Two chats side by side.</span></div>
-        <div class="card"><b data-t="f8">Agent tools</b><span data-t="d8">Permission modes, a task plan card, background jobs and file undo.</span></div>
+        <div class="card"><b data-t="f8">Agent tools</b><span data-t="d8">Permission modes, a task plan card, ask_user questions and file undo.</span></div>
       </div>
     </section>
 
@@ -126,19 +126,19 @@
           <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 11l15-2.4V23H7zM25 8.2L41 6v17H25zM7 25h15v14.4L7 37zM25 25h16v17l-16-2.2z"/></svg>
           <h3>Windows</h3>
           <p>x64 · .zip</p>
-          <a class="get" href="https://github.com/MmuradC/llama-cpp-integrations/releases/latest" target="_blank" rel="noopener" data-asset="windows-x86_64.zip" data-t="dl">Download</a>
+          <a class="get" href="https://github.com/MmuradC/llama-cpp-integrations/releases" target="_blank" rel="noopener" data-asset="windows-x86_64.zip" data-t="dl">Download</a>
         </div>
         <div class="os">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path class="line" d="M10 12h28v20H10zM4 37h40"/></svg>
           <h3>macOS</h3>
           <p>Apple silicon · .tar.gz</p>
-          <a class="get" href="https://github.com/MmuradC/llama-cpp-integrations/releases/latest" target="_blank" rel="noopener" data-asset="macos-arm64.tar.gz" data-t="dl">Download</a>
+          <a class="get" href="https://github.com/MmuradC/llama-cpp-integrations/releases" target="_blank" rel="noopener" data-asset="macos-arm64.tar.gz" data-t="dl">Download</a>
         </div>
         <div class="os">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path class="line" d="M6 9h36v30H6zM13 18l7 6-7 6M24 31h11"/></svg>
           <h3>Linux</h3>
           <p>x86_64 · .tar.gz</p>
-          <a class="get" href="https://github.com/MmuradC/llama-cpp-integrations/releases/latest" target="_blank" rel="noopener" data-asset="linux-x86_64.tar.gz" data-t="dl">Download</a>
+          <a class="get" href="https://github.com/MmuradC/llama-cpp-integrations/releases" target="_blank" rel="noopener" data-asset="linux-x86_64.tar.gz" data-t="dl">Download</a>
         </div>
       </div>
       <p class="small" data-t="dlnote">Ready-made builds run on the CPU (Metal on macOS) and need Python 3.10 or newer.</p>
@@ -156,14 +156,14 @@ cd llama-cpp-integrations/packaging/aur
 makepkg -si</pre><button type="button" data-copy>Copy</button></div>
         <div class="code" role="tabpanel" id="p-unix" hidden><pre>git clone https://github.com/MmuradC/llama-cpp-integrations.git
 git clone https://github.com/ggml-org/llama.cpp.git
-git -C llama.cpp checkout d854d98bae598388ecea1ed84396587e5edc326d
-python3 llama-cpp-integrations/install.py llama.cpp --setup-backend
+git -C llama.cpp checkout v1.1.1
+python3 llama-cpp-integrations/install.py llama.cpp --setup-backend --build-ui
 cmake -S llama.cpp -B llama.cpp/build -DLLAMA_BUILD_UI=ON
 cmake --build llama.cpp/build --target llama-server -j</pre><button type="button" data-copy>Copy</button></div>
         <div class="code" role="tabpanel" id="p-win" hidden><pre>git clone https://github.com/MmuradC/llama-cpp-integrations.git
 git clone https://github.com/ggml-org/llama.cpp.git
-git -C llama.cpp checkout d854d98bae598388ecea1ed84396587e5edc326d
-python llama-cpp-integrations\install.py llama.cpp --setup-backend
+git -C llama.cpp checkout v1.1.1
+python llama-cpp-integrations\install.py llama.cpp --setup-backend --build-ui
 cmake -S llama.cpp -B llama.cpp\build -DLLAMA_BUILD_UI=ON
 cmake --build llama.cpp\build --config Release --target llama-server -j</pre><button type="button" data-copy>Copy</button></div>
       </div>
@@ -183,13 +183,13 @@ cmake --build llama.cpp\build --config Release --target llama-server -j</pre><bu
       lead: "llama.cpp'nin web arayüzüne yeni özellikler ekler, özellikle modelleri API'leri üzerinden kullanmak için; yine llama-server ile çalışır.",
       github: "GitHub'da gör", about: 'llama.cpp hakkında', copy: 'Kopyala',
       f1: 'API sağlayıcıları', d1: 'Uzak modelleri yerel modellerinizin yanında kullanın, istediklerinizi sabitleyin.',
-      f2: 'Çalışma alanları', d2: 'Kendi talimatları ve hafızası olan projeler, gizli sohbetler.',
+      f2: 'Grup ayarları', d2: "llama.cpp'nin Grupları için talimat, hafıza, çalışma klasörü ve model; gizli sohbetler.",
       f3: 'Yan bölümler', d3: 'Düşünme, süren işler ve medya sohbetin yanında.',
-      f4: 'Cihaz eşitleme', d4: 'Sohbetler ve projeler cihazlarınız arasında paylaşılır, araçlar uzak makinelerde çalışır.',
+      f4: 'Cihaz eşitleme', d4: 'Sohbetler ve gruplar cihazlarınız arasında paylaşılır, araçlar uzak makinelerde çalışır.',
       f5: 'Bildirimler', d5: 'Yanıt hazır olunca ya da sizi bekleyince haberiniz olur.',
       f6: 'Skill ve hafıza', d6: 'Skill ekleyin, düzenleyin, silin; model sohbetler arasında not tutar.',
       f7: 'Bölünmüş ekran', d7: 'İki sohbet yan yana.',
-      f8: 'Ajan araçları', d8: 'İzin modları, görev planı kartı, arka plan işleri ve dosya geri alma.',
+      f8: 'Ajan araçları', d8: 'İzin modları, görev planı kartı, ask_user soruları ve dosya geri alma.',
       installsub: 'İndirip çalıştırın. Ya da kendiniz derleyin.', dl: 'İndir', build: 'Kaynaktan derleyin',
       dlnote: 'Hazır sürümler işlemcide çalışır (macOS’ta Metal) ve Python 3.10 ya da üstünü ister.',
       more: 'GPU derlemesi ve çalıştırma:', guide: 'kurulum rehberi',
@@ -221,12 +221,13 @@ cmake --build llama.cpp\build --config Release --target llama-server -j</pre><bu
       document.getElementById(other.getAttribute('aria-controls')).hidden = other !== tab;
     })));
 
-    // file names carry the version, so ask GitHub for the latest ones;
+    // file names carry the version, so ask GitHub for the newest release (pre-releases too);
     // until that answers, the buttons open the release page
-    fetch('https://api.github.com/repos/MmuradC/llama-cpp-integrations/releases/latest')
+    fetch('https://api.github.com/repos/MmuradC/llama-cpp-integrations/releases?per_page=1')
       .then(response => (response.ok ? response.json() : null))
+      .then(list => list && list[0])
       .then(release => document.querySelectorAll('[data-asset]').forEach(link => {
-        const file = release?.assets.find(asset => asset.name.endsWith(link.dataset.asset));
+        const file = release && release.assets.find(asset => asset.name.endsWith(link.dataset.asset));
         if (file) link.href = file.browser_download_url;
       }))
       .catch(() => {});
