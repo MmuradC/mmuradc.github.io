@@ -114,7 +114,7 @@
         <div class="card"><b data-t="f5">Notifications</b><span data-t="d5">Know when a reply is ready or waits for you.</span></div>
         <div class="card"><b data-t="f6">Skills and memory</b><span data-t="d6">Add, edit and delete skills; the model keeps notes between chats.</span></div>
         <div class="card"><b data-t="f7">Split screen</b><span data-t="d7">Two chats side by side.</span></div>
-        <div class="card"><b data-t="f8">Agent tools</b><span data-t="d8">Permission modes, a task plan card, ask_user questions and file undo.</span></div>
+        <div class="card"><b data-t="f8">Agent tools</b><span data-t="d8">A task plan card, ask_user questions, background jobs and file undo.</span></div>
       </div>
     </section>
 
@@ -156,13 +156,13 @@ cd llama-cpp-integrations/packaging/aur
 makepkg -si</pre><button type="button" data-copy>Copy</button></div>
         <div class="code" role="tabpanel" id="p-unix" hidden><pre>git clone https://github.com/MmuradC/llama-cpp-integrations.git
 git clone https://github.com/ggml-org/llama.cpp.git
-git -C llama.cpp checkout v1.1.1
+git -C llama.cpp checkout v1.2.0
 python3 llama-cpp-integrations/install.py llama.cpp --setup-backend --build-ui
 cmake -S llama.cpp -B llama.cpp/build -DLLAMA_BUILD_UI=ON
 cmake --build llama.cpp/build --target llama-server -j</pre><button type="button" data-copy>Copy</button></div>
         <div class="code" role="tabpanel" id="p-win" hidden><pre>git clone https://github.com/MmuradC/llama-cpp-integrations.git
 git clone https://github.com/ggml-org/llama.cpp.git
-git -C llama.cpp checkout v1.1.1
+git -C llama.cpp checkout v1.2.0
 python llama-cpp-integrations\install.py llama.cpp --setup-backend --build-ui
 cmake -S llama.cpp -B llama.cpp\build -DLLAMA_BUILD_UI=ON
 cmake --build llama.cpp\build --config Release --target llama-server -j</pre><button type="button" data-copy>Copy</button></div>
@@ -189,7 +189,7 @@ cmake --build llama.cpp\build --config Release --target llama-server -j</pre><bu
       f5: 'Bildirimler', d5: 'Yanıt hazır olunca ya da sizi bekleyince haberiniz olur.',
       f6: 'Skill ve hafıza', d6: 'Skill ekleyin, düzenleyin, silin; model sohbetler arasında not tutar.',
       f7: 'Bölünmüş ekran', d7: 'İki sohbet yan yana.',
-      f8: 'Ajan araçları', d8: 'İzin modları, görev planı kartı, ask_user soruları ve dosya geri alma.',
+      f8: 'Ajan araçları', d8: 'Görev planı kartı, ask_user soruları, arka plan işleri ve dosya geri alma.',
       installsub: 'İndirip çalıştırın. Ya da kendiniz derleyin.', dl: 'İndir', build: 'Kaynaktan derleyin',
       dlnote: 'Hazır sürümler işlemcide çalışır (macOS’ta Metal) ve Python 3.10 ya da üstünü ister.',
       more: 'GPU derlemesi ve çalıştırma:', guide: 'kurulum rehberi',
