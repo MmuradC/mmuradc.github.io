@@ -111,6 +111,12 @@
     .to-top.show { opacity: .85; pointer-events: auto; }
     .to-top:hover { color: var(--pg-accent); text-decoration: none; }
 
+    /* star accents: a small gold star before each section title and card hover glint */
+    .sect-title::before { content: '\2726'; font-size: .5em; margin-right: .5em; vertical-align: .35em; color: var(--pg-accent); text-shadow: 0 0 14px rgba(255,193,0,.8); animation: glint 3.2s ease-in-out infinite; }
+    html[dir="rtl"] .sect-title::before { margin-right: 0; margin-left: .5em; }
+    @keyframes glint { 50% { opacity: .45; transform: scale(.8) rotate(20deg); } }
+    .welcome { text-shadow: 0 2px 18px rgba(0,0,0,.5), 0 0 40px rgba(255,214,120,.12); }
+
     /* ── panes of dark glass ── */
     .sheet {
       position: relative;
@@ -277,6 +283,7 @@
 <script src="assets/js/i18n.js"></script>
 <script src="assets/js/sfx.js"></script>
 <script src="assets/js/bg-webgl.js"></script>
+<script src="assets/js/sparkle.js"></script>
 <script src="data.js"></script>
 <script src="assets/js/cards.js"></script>
 <script>
@@ -382,6 +389,19 @@ function md(src) {
   document.getElementById('links').innerHTML = Object.entries(D.links || {})
     .filter(([, v]) => v && !/^\(placeholder.*\)$/.test(v))
     .map(([k, v]) => `<a href="${mail(v)}" target="_blank" rel="noopener">${k}</a>`).join('');
+
+  /* in-page links scroll without writing #hash into the URL, and a reload never
+     restores an old scroll position: the page always opens on the welcome screen
+     (only a deliberate deep link like index.html#game skips it) */
+  history.scrollRestoration = 'manual';
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    e.preventDefault();
+    const t = document.getElementById(a.getAttribute('href').slice(1));
+    if (t) t.scrollIntoView({ behavior: 'smooth' });
+  });
+  if (!location.hash) scrollTo(0, 0);
 
   /* ── hero fades out as you scroll away; back-to-top appears ── */
   const hero = document.getElementById('top'), toTop = document.getElementById('to-top');
