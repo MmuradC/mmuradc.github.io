@@ -2,98 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title data-i18n="code.title">Code — Muhammed Murad Chamaa</title>
-  <link rel="stylesheet" href="assets/css/base.css"/>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
-  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"/>
-  <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
-  <link rel="manifest" href="site.webmanifest"/>
-  <meta name="theme-color" content="#1a130d"/>
-  <style>
-    /* ── the one typeface: Fraunces (variable serif, self-hosted) ─────────
-       Covers Latin incl. Turkish and Vietnamese. It has NO Cyrillic, Greek,
-       Arabic, CJK, Devanagari or Bengali: those scripts fall back to
-       Georgia / the system serif, then the system font. */
-    @font-face {
-      font-family: 'Site Serif';
-      src: url('assets/fonts/Fraunces.ttf') format('truetype');
-      font-weight: 100 900;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    /* ── /code — water palette comes from base.css ── */
-
-    .wrap {
-      position: relative;
-      z-index: 1;
-      max-width: 1060px;
-      margin: 0 auto;
-      padding: 90px 24px 70px;
-    }
-
-    .research { min-width: 0; margin-top: 18px; }
-    .research .group-title { margin-top: 8px; }
-
-  </style>
+  <title>Muhammed Murad Chamaa</title>
+  <meta http-equiv="refresh" content="0; url=index.html#code"/>
+  <link rel="canonical" href="index.html#code"/>
+  <script>location.replace('index.html#code');</script>
 </head>
-<body>
-  <canvas id="bgCanvas" data-lamps="soft" aria-hidden="true"></canvas>
-
-  <nav class="site-nav">
-    <a class="brand" href="index.html"><span>MMURADC</span></a>
-    <span class="spacer"></span>
-    <a class="tab" href="index.html" data-i18n="nav.main">MAIN</a>
-    <a class="tab" href="about-me.html" data-i18n="nav.about">ABOUT</a>
-    <a class="tab" href="game.html" data-i18n="nav.game">GAME</a>
-    <a class="tab active" href="code.html" data-i18n="nav.code">CODE</a>
-  </nav>
-
-  <main class="wrap">
-    <h1 class="page-title"><span data-i18n="code.heading">CODE</span></h1>
-
-    <section class="research">
-      <h2 class="group-title"><span data-i18n="game.research">RESEARCH</span> <span class="count" id="research-count"></span></h2>
-      <div class="grid" id="research-grid"></div>
-    </section>
-
-    <section class="research">
-      <h2 class="group-title"><span data-i18n="code.projects">PROJECTS</span> <span class="count" id="projects-count"></span></h2>
-      <div class="grid" id="projects-grid"></div>
-    </section>
-  </main>
-
-<script src="assets/js/transitions.js"></script>
-<script src="assets/js/i18n.js"></script>
-<script src="assets/js/sfx.js"></script>
-<script src="assets/js/bg-webgl.js"></script>
-<script src="data.js"></script>
-<script src="assets/js/cards.js"></script>
-<script>
-(function () {
-  'use strict';
-  const D = window.SITE_DATA;
-
-  /* ── research cards ─────────────────────────────────────── */
-  const research = () => {
-    document.getElementById('research-grid').innerHTML = D.research.map(MMC_CARD).join('');
-    document.getElementById('research-count').textContent = '[' + D.research.length + ']';
-  };
-  research();
-  document.addEventListener('mmc:lang', research);
-
-  /* project cards (open-source tools, each linking to its repository) */
-  const projects = () => {
-    const list = D.projects || [];
-    document.getElementById('projects-grid').innerHTML = list.map(MMC_CARD).join('');
-    document.getElementById('projects-count').textContent = '[' + list.length + ']';
-    document.getElementById('projects-grid').closest('section').hidden = !list.length;
-  };
-  projects();
-  document.addEventListener('mmc:lang', projects);
-
-})();
-</script>
-</body>
+<body><a href="index.html#code">Continue</a></body>
 </html>

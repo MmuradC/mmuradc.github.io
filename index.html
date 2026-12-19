@@ -4,17 +4,16 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title data-i18n="title.index">Muhammed Murad Chamaa</title>
+  <meta name="description" content="Computer engineer, game developer and researcher. Games, machine learning and quantum research."/>
   <link rel="stylesheet" href="assets/css/base.css"/>
   <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"/>
   <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
   <link rel="manifest" href="site.webmanifest"/>
-  <meta name="theme-color" content="#1a130d"/>
+  <meta name="theme-color" content="#0a0e14"/>
   <style>
-    /* ── the one typeface: Fraunces (variable serif, self-hosted) ─────────
-       Covers Latin incl. Turkish and Vietnamese. It has NO Cyrillic, Greek,
-       Arabic, CJK, Devanagari or Bengali: those scripts fall back to
-       Georgia / the system serif, then the system font. */
+    /* Fraunces (variable serif, self-hosted): Latin incl. Turkish and Vietnamese.
+       Other scripts fall back to Georgia / the system font. */
     @font-face {
       font-family: 'Site Serif';
       src: url('assets/fonts/Fraunces.ttf') format('truetype');
@@ -23,62 +22,42 @@
       font-display: swap;
     }
 
-    /* realistic water page: the global CRT scanlines would read as banding
-       bands on a smooth gradient — disable them here */
-    body::before { display: none; }
-
-    /* ── /  main  — realistic pond ── */
+    /* one long page: every section scrolls over the same pond */
     :root {
-      --pg-bg:      #0a0e14;
-      --pg-surface: rgba(10, 14, 20, .78);
-      --pg-border:  #26405c;
-      --pg-accent:  #ffc100;
-      --pg-accent2: #ff8200;
-      --pg-text:    #eee6c8;
-      --pg-dim:     #5f6f80;
-      --pg-glow:    rgba(255, 131, 0, .28);
+      --ink:        #eee6c8;
+      --ink-soft:   #bcc6d0;
+      --ink-faint:  #8a98a8;
+      --terracotta: #ffb347;
+      --teal:       #7fd1c6;
     }
+    body::before { display: none; }          /* no CRT scanlines over the water */
+    html { scroll-padding-top: 76px; }
+    section[id] { scroll-margin-top: 76px; }
 
-    #bgCanvas {
-      position: fixed; inset: 0;
-      width: 100%; height: 100%;
-      display: block;
-      z-index: 0;
+    .wrap { position: relative; z-index: 1; }
+    .inner { max-width: 1020px; margin: 0 auto; padding: 0 24px; }
+    .sect { padding: 90px 0 30px; }
+    .sect-title {
+      font-family: var(--font-pixel);
+      font-size: clamp(34px, 4vw, 52px);
+      font-weight: 400;
+      line-height: 1.1;
+      color: var(--pg-accent);
+      text-shadow: 0 2px 18px rgba(0,0,0,.7);
+      margin-bottom: 6px;
     }
+    html[dir="rtl"] .sect-title { line-height: 1.35; }
+    .sect-sub { color: var(--ink); font-size: 20px; text-shadow: 0 2px 14px rgba(0,0,0,.8); margin-bottom: 26px; }
+    .pt-count { color: var(--pg-dim); font-size: 14px; margin-left: 8px; }
 
-    /* arrangement per sketch 1: dotted outer frame = whole content area;
-       welcome panel = TOP band anchored left (~2/3 wide);
-       nav cells = RIGHTMOST column of the lower row (bottom-right). */
-    .layout {
-      position: relative;
-      z-index: 1;
+    /* ── hero ── */
+    .hero {
       min-height: 100vh;
-      display: grid;
-      grid-template-columns: 1fr 1fr 0.8fr;
-      grid-template-rows: 1fr 1.15fr;
-      gap: 22px;
-      padding: 4vh 6vw 7.5vh 4.5vw;
-    }
-    .panel-col { display: contents; }
-
-    /* welcome: bare handwritten text floating on the water — NO box,
-       no border, no glow; separate from the window frames on other pages */
-    .welcome-panel {
-      grid-column: 1 / 3;
-      grid-row: 1;
-      align-self: start;
-      padding: 6px 10px;
-    }
-
-    .panel-col > section:last-child {
-      grid-column: 3;
-      grid-row: 2;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
+      padding: 18vh 24px 8vh 6vw;
     }
-
-    /* readable handwritten font for welcome + nav labels */
     .welcome {
       font-family: 'Site Serif', Georgia, 'Times New Roman', serif;
       font-size: clamp(60px, 8vw, 112px);
@@ -88,77 +67,316 @@
       text-shadow: 0 2px 18px rgba(0,0,0,.5);
       user-select: none;
     }
-    .welcome-sub { margin-top: 10px; font-size: 22px; color: var(--pg-dim); line-height: 1.4; }
+    .welcome-sub { margin-top: 10px; font-size: 22px; color: var(--pg-dim); line-height: 1.4; text-shadow: 0 2px 14px rgba(0,0,0,.6); }
     .welcome-sub b { font-weight: normal; color: var(--pg-text); }
-
-    .stack { display: flex; flex-direction: column; padding: 4px 0; }
-
-    /* buttons: TEXT ONLY — no background, no border, no box */
-    .stack a.cell {
-      display: block;
-      width: fit-content;
-      padding: 4px 2px;
-      background: none;
-      border: none;
-      box-shadow: none;
-      text-decoration: none;
-      transition: transform .12s steps(3);
-    }
-    .stack a.cell + a.cell { margin-top: 12px; }
-
-    .stack a.cell .num   { display: none; }
-    .stack a.cell .label {
+    .hero-nav { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; padding-bottom: 10px; }
+    .hero-nav a {
       font-family: 'Site Serif', Georgia, 'Times New Roman', serif;
       font-size: 36px;
       line-height: 1.1;
+      padding: 4px 2px;
       color: var(--pg-text);
       text-shadow: 0 2px 12px rgba(0,0,0,.45);
+      transition: transform .12s steps(3), color .12s;
+    }
+    .hero-nav a + a { margin-top: 12px; }
+    .hero-nav a:hover { transform: translateX(6px); color: var(--pg-accent); text-decoration: none; }
+    .scroll-cue { margin-top: 22px; font-size: 15px; color: var(--pg-dim); animation: cue 2.4s ease-in-out infinite; }
+    @keyframes cue { 50% { transform: translateY(5px); opacity: .6; } }
+
+    /* ── panes of dark glass ── */
+    .sheet {
+      position: relative;
+      background: rgba(8, 13, 20, .72);
+      border: 1px solid rgba(238, 230, 200, .13);
+      border-radius: 16px;
+      backdrop-filter: blur(14px) saturate(1.1);
+      padding: 32px 38px;
+      box-shadow: 0 22px 44px -22px rgba(0,0,0,.8);
     }
 
-    .stack a.cell:hover { transform: translateX(6px); }
-    .stack a.cell:hover .label { color: var(--pg-accent); }
+    /* ── about ── */
+    .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; }
+    .profile { text-align: center; padding: 14px 14px 20px; position: sticky; top: 90px; }
+    .profile img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; image-rendering: auto; border-radius: 12px; }
+    .profile figure { margin: 0; }
+    .profile figcaption { margin-top: 8px; font-size: 15px; font-style: italic; color: var(--ink-faint); }
+    .profile .blurb { margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(238,230,200,.12); font-size: 16px; color: var(--ink-soft); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; justify-content: center; }
+    .chips span { font-size: 13px; color: var(--ink); padding: 4px 12px; background: rgba(8,13,20,.6); border: 1px solid rgba(127,209,198,.35); border-radius: 999px; }
 
-    .layout::before { content: none; }
-    .layout::after  { content: none; }
+    .md h2 { font-size: 32px; line-height: 1.25; color: var(--ink); margin: 0 0 10px; }
+    .md h3 { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--terracotta); margin: 30px 0 10px; padding-top: 22px; border-top: 1px solid rgba(238,230,200,.12); }
+    .md h4 { font-size: 21px; color: var(--ink-soft); margin: 16px 0 4px; }
+    .md p { margin: 9px 0; }
+    .md ul { margin: 8px 0 10px; list-style: none; }
+    .md li { margin: 9px 0; }
+    .md strong { color: var(--terracotta); font-weight: normal; }
+    .md a { color: var(--teal); border-bottom: 2px dotted var(--teal); }
+    .md a:hover { color: var(--terracotta); border-color: var(--terracotta); text-decoration: none; }
+    .md code { font-size: .95em; background: rgba(238,230,200,.08); padding: 0 4px; }
+    .md hr { border: none; border-top: 1px solid rgba(238,230,200,.15); margin: 20px 0; }
+    html[dir="rtl"] .md ul { margin-right: 4px; }
 
-    @media (max-width: 760px) {
-      .layout {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto auto;
-      }
-      .panel.welcome-panel { grid-column: 1; grid-row: 1; }
-      .panel-col > section:last-child { grid-column: 1; grid-row: 2; }
+    /* ── resume ── */
+    .resume-sheet { margin-top: 28px; }
+    .sec-title { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--terracotta); margin: 0 0 14px; }
+    .resume-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+    .rows { display: flex; flex-direction: column; gap: 4px; }
+    .rows button.row {
+      display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+      background: none; border: 1px solid transparent; border-radius: 11px;
+      color: var(--pg-text); font-family: var(--font-mono); font-size: 18px;
+      padding: 9px 12px; cursor: pointer; transition: background .12s, border-color .12s;
+    }
+    html[dir="rtl"] .rows button.row { text-align: right; }
+    .rows button.row:hover { background: rgba(255,255,255,.045); }
+    .rows button.row:focus-visible { outline: 2px solid var(--pg-accent); outline-offset: 2px; }
+    .rows button.row.active { background: rgba(255,193,0,.09); border-color: rgba(255,193,0,.34); }
+    .rows .row-name { flex: 1; min-width: 0; line-height: 1.3; }
+    .rows .row-name b { display: block; font-weight: normal; }
+    .rows button.row.active .row-name b { color: var(--pg-accent); }
+    .rows .row-name small { color: var(--pg-dim); font-size: 15px; }
+    .desc-box { background: rgba(8,13,20,.56); border: 1px solid rgba(238,230,200,.12); border-radius: 12px; padding: 22px 24px 26px; }
+    .desc-box .role-line { font-size: 22px; line-height: 1.3; color: var(--pg-accent); }
+    .desc-box .role-line .org { display: block; font-size: 16px; color: var(--pg-text); margin-top: 4px; }
+    .desc-box .role-line .period { display: block; font-size: 14px; color: var(--pg-dim); margin-top: 2px; }
+    .desc-box hr { border: 0; border-top: 1px solid rgba(238,230,200,.12); margin: 16px 0; }
+    .desc-box p#desc-text { font-size: 19px; line-height: 1.55; }
+
+    /* ── cards (styles come from base.css) ── */
+    .group-title:first-of-type { margin-top: 0; }
+    .sect .research { margin-top: 18px; }
+
+    /* ── footer ── */
+    .foot { padding: 70px 0 60px; text-align: center; }
+    .foot .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; font-size: 22px; }
+    .foot .links a { text-shadow: 0 2px 12px rgba(0,0,0,.7); }
+    .foot small { display: block; margin-top: 18px; color: var(--pg-dim); font-size: 14px; }
+
+    @media (max-width: 860px) {
+      .about-grid { grid-template-columns: 1fr; }
+      .profile { position: static; max-width: 300px; margin: 0 auto; }
+      .resume-body { grid-template-columns: 1fr; }
+      .sheet { padding: 24px 20px; }
+      .hero { padding: 16vh 20px 6vh; }
+      .sect { padding-top: 70px; }
     }
   </style>
 </head>
 <body>
   <canvas id="bgCanvas" aria-hidden="true"></canvas>
 
-  <!-- top bar intentionally removed on this page: navigation lives in the
-       hand-write nav labels below; other pages keep the fixed site-nav -->
+  <nav class="site-nav">
+    <a class="brand" href="#top"><span>MMURADC</span></a>
+    <span class="spacer"></span>
+    <a class="tab active" href="#top" data-sec="top" data-i18n="nav.main">MAIN</a>
+    <a class="tab" href="#about" data-sec="about" data-i18n="nav.about">ABOUT</a>
+    <a class="tab" href="#game" data-sec="game" data-i18n="nav.game">GAME</a>
+    <a class="tab" href="#code" data-sec="code" data-i18n="nav.code">CODE</a>
+  </nav>
 
-  <main class="layout">
-    <div aria-hidden="true"></div><div aria-hidden="true"></div><div aria-hidden="true"></div><!-- grid filler -->
+  <div class="wrap">
+    <!-- ══ main ══ -->
+    <header class="hero" id="top">
+      <h1 class="welcome" data-i18n="index.welcome">welcome</h1>
+      <p class="welcome-sub"><b>Muhammed Murad Chamaa</b><br/><span data-i18n="index.tagline">computer engineer</span></p>
+      <div class="hero-nav">
+        <a href="#about" data-i18n="index.nav.about">about me</a>
+        <a href="#game" data-i18n="index.nav.game">game</a>
+        <a href="#code" data-i18n="index.nav.code">code</a>
+        <div class="scroll-cue" aria-hidden="true">↓</div>
+      </div>
+    </header>
 
-    <div class="panel-col">
-      <section class="panel welcome-panel">
-        <h1 class="welcome" data-i18n="index.welcome">welcome</h1>
-        <p class="welcome-sub"><b>Muhammed Murad Chamaa</b><br/><span data-i18n="index.tagline">computer engineer</span></p>
-      </section>
-
-      <section>
-        <div class="stack">
-          <a class="cell" href="about-me.html"><span class="num">01</span><span class="label" data-i18n="index.nav.about">about me</span></a>
-          <a class="cell" href="game.html"><span class="num">02</span><span class="label" data-i18n="index.nav.game">game</span></a>
-          <a class="cell" href="code.html"><span class="num">03</span><span class="label" data-i18n="index.nav.code">code</span></a>
+    <!-- ══ about ══ -->
+    <section class="sect" id="about">
+      <div class="inner">
+        <h2 class="sect-title" data-i18n="about.heading">about me</h2>
+        <p class="sect-sub" data-i18n="about.sub">computer engineer</p>
+        <div class="about-grid">
+          <article class="sheet">
+            <!-- bio comes from INFO.md (build-data.py), English only -->
+            <div class="md" id="about-desc" lang="en" dir="ltr"></div>
+          </article>
+          <aside class="sheet profile">
+            <figure id="polaroid">
+              <img id="profile-img" src="" alt="Portrait of Murad"/>
+              <figcaption dir="ltr">Muhammed Murad Chamaa</figcaption>
+            </figure>
+            <div class="chips" id="tech-chips" dir="ltr"></div>
+            <p class="blurb" data-i18n="about.blurb">Focused on game development, machine learning and quantum chip design, working mainly in Linux environments.</p>
+          </aside>
         </div>
-      </section>
-    </div>
-  </main>
 
-<script src="assets/js/transitions.js"></script>
+        <section class="sheet resume-sheet">
+          <h3 class="sec-title" data-i18n="about.resume">resume</h3>
+          <div class="resume-body">
+            <div class="rows" id="resume-rows"></div>
+            <aside class="desc-box" id="desc-box" tabindex="0" aria-live="polite">
+              <p class="role-line" id="desc-role"></p>
+              <hr/>
+              <p id="desc-text"></p>
+            </aside>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ══ game ══ -->
+    <section class="sect" id="game">
+      <div class="inner">
+        <h2 class="sect-title"><span data-i18n="game.heading">GAME</span><span class="pt-count" id="game-count"></span></h2>
+        <div class="grid" id="game-grid"></div>
+      </div>
+    </section>
+
+    <!-- ══ code ══ -->
+    <section class="sect" id="code">
+      <div class="inner">
+        <h2 class="sect-title" data-i18n="code.heading">CODE</h2>
+        <div class="research">
+          <h3 class="group-title"><span data-i18n="game.research">RESEARCH</span> <span class="count" id="research-count"></span></h3>
+          <div class="grid" id="research-grid"></div>
+        </div>
+        <div class="research" id="projects-block">
+          <h3 class="group-title"><span data-i18n="code.projects">PROJECTS</span> <span class="count" id="projects-count"></span></h3>
+          <div class="grid" id="projects-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div class="inner">
+        <div class="links" id="links" dir="ltr"></div>
+        <small>© Muhammed Murad Chamaa</small>
+      </div>
+    </footer>
+  </div>
+
 <script src="assets/js/i18n.js"></script>
 <script src="assets/js/sfx.js"></script>
 <script src="assets/js/bg-webgl.js"></script>
+<script src="data.js"></script>
+<script src="assets/js/cards.js"></script>
+<script>
+/* md() — tiny markdown renderer: headings, lists, quotes, rules, bold, links, `code` */
+function md(src) {
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const inline = s => esc(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`(.+?)`/g, '<code>$1</code>')
+    .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const out = [];
+  let list = null, quote = null;
+  const flush = () => {
+    if (list) { out.push('</ul>'); list = null; }
+    if (quote) { out.push('</blockquote>'); quote = null; }
+  };
+  for (const raw of src.split('\n')) {
+    const line = raw.trimEnd();
+    if (!line.trim()) { flush(); continue; }
+    let m = line.match(/^(#{1,4})\s+(.*)$/);
+    if (m) { flush(); const n = m[1].length; out.push(`<h${n}>${inline(m[2])}</h${n}>`); continue; }
+    if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) { flush(); out.push('<hr/>'); continue; }
+    m = line.match(/^>\s?(.*)$/);
+    if (m) {
+      if (list) { out.push('</ul>'); list = null; }
+      if (!quote) { out.push('<blockquote>'); quote = 1; }
+      out.push(`<p>${inline(m[1])}</p>`);
+      continue;
+    }
+    m = line.match(/^[-*]\s+(.*)$/);
+    if (m) {
+      if (quote) { out.push('</blockquote>'); quote = null; }
+      if (!list) { out.push('<ul>'); list = 1; }
+      out.push(`<li>${inline(m[1])}</li>`);
+      continue;
+    }
+    flush();
+    out.push(`<p>${inline(line)}</p>`);
+  }
+  flush();
+  return out.join('\n');
+}
+
+(function () {
+  'use strict';
+  const D = window.SITE_DATA;
+  if (!D) return;
+
+  /* ── about ── */
+  document.getElementById('about-desc').innerHTML = md(D.about_md);
+  const img = document.getElementById('profile-img');
+  img.alt = 'Portrait of ' + D.profile.name;
+  img.addEventListener('error', () => {
+    const fig = document.getElementById('polaroid');
+    fig.innerHTML = `
+      <div style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:rgba(238,230,200,.05);color:#9d917c;text-align:center">
+        <span data-i18n="about.nophoto">no photo yet</span></div>
+      <figcaption dir="ltr">Muhammed Murad Chamaa</figcaption>`;
+    if (window.MMC_I18N) MMC_I18N.apply(fig);
+  });
+  img.src = D.profile.thumbnail;
+  document.getElementById('tech-chips').innerHTML =
+    D.profile.technologies.map(t => `<span>${t.replace(/>/g, '&rsaquo;')}</span>`).join('');
+
+  /* ── resume ── */
+  const rowsEl = document.getElementById('resume-rows');
+  const descRole = document.getElementById('desc-role');
+  const descText = document.getElementById('desc-text');
+  rowsEl.innerHTML = D.resume.map((r, i) => `
+    <button class="row" data-i="${i}" data-sfx="select">
+      <span class="row-name"><b>${r.role}</b><small>${r.org} · ${r.period}</small></span>
+    </button>`).join('');
+  function selectRow(btn) {
+    for (const b of rowsEl.children) b.classList.remove('active');
+    btn.classList.add('active');
+    const r = D.resume[+btn.dataset.i];
+    descRole.innerHTML = `${r.role}<span class="org">${r.org}</span><span class="period">${r.period}</span>`;
+    descText.textContent = r.desc;
+  }
+  rowsEl.addEventListener('click', ev => {
+    const btn = ev.target.closest('.row');
+    if (btn) selectRow(btn);
+  });
+  if (rowsEl.firstElementChild) selectRow(rowsEl.firstElementChild);
+
+  /* ── cards ── */
+  const fill = (id, countId, list) => {
+    document.getElementById(id).innerHTML = list.map(MMC_CARD).join('');
+    document.getElementById(countId).textContent = '[' + list.length + ']';
+  };
+  const cards = () => {
+    fill('game-grid', 'game-count', D.games);
+    fill('research-grid', 'research-count', D.research);
+    const p = D.projects || [];
+    fill('projects-grid', 'projects-count', p);
+    document.getElementById('projects-block').hidden = !p.length;
+  };
+  cards();
+  document.addEventListener('mmc:lang', cards);
+
+  /* ── footer links (skip unfilled placeholders) ── */
+  const mail = v => (/^[^\s@]+@[^\s@]+$/.test(v) ? 'mailto:' + v : v);
+  document.getElementById('links').innerHTML = Object.entries(D.links || {})
+    .filter(([, v]) => v && !/^\(placeholder.*\)$/.test(v))
+    .map(([k, v]) => `<a href="${mail(v)}" target="_blank" rel="noopener">${k}</a>`).join('');
+
+  /* ── highlight the nav tab of the section in view ── */
+  const tabs = [...document.querySelectorAll('.site-nav .tab')];
+  const secs = ['top', 'about', 'game', 'code'].map(id => document.getElementById(id));
+  function spy() {
+    const y = scrollY + innerHeight * 0.35;
+    let cur = 'top';
+    for (const s of secs) if (s.offsetTop <= y) cur = s.id;
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = 'code';
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.sec === cur));
+  }
+  addEventListener('scroll', spy, { passive: true });
+  addEventListener('resize', spy);
+  spy();
+})();
+</script>
 </body>
 </html>

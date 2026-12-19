@@ -2,78 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title data-i18n="game.title">Games — Muhammed Murad Chamaa</title>
-  <link rel="stylesheet" href="assets/css/base.css"/>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
-  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"/>
-  <link rel="apple-touch-icon" href="apple-touch-icon.png"/>
-  <link rel="manifest" href="site.webmanifest"/>
-  <meta name="theme-color" content="#1a130d"/>
-  <style>
-    /* ── the one typeface: Fraunces (variable serif, self-hosted) ─────────
-       Covers Latin incl. Turkish and Vietnamese. It has NO Cyrillic, Greek,
-       Arabic, CJK, Devanagari or Bengali: those scripts fall back to
-       Georgia / the system serif, then the system font. */
-    @font-face {
-      font-family: 'Site Serif';
-      src: url('assets/fonts/Fraunces.ttf') format('truetype');
-      font-weight: 100 900;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    /* ── /game — water palette comes from base.css ── */
-
-    .wrap {
-      position: relative;
-      z-index: 1;
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 90px 24px 70px;
-    }
-
-    .pt-count { color: var(--pg-dim); font-size: 10px; }
-
-  </style>
+  <title>Muhammed Murad Chamaa</title>
+  <meta http-equiv="refresh" content="0; url=index.html#game"/>
+  <link rel="canonical" href="index.html#game"/>
+  <script>location.replace('index.html#game');</script>
 </head>
-<body>
-  <canvas id="bgCanvas" data-lamps="soft" aria-hidden="true"></canvas>
-
-  <nav class="site-nav">
-    <a class="brand" href="index.html"><span>MMURADC</span></a>
-    <span class="spacer"></span>
-    <a class="tab" href="index.html" data-i18n="nav.main">MAIN</a>
-    <a class="tab" href="about-me.html" data-i18n="nav.about">ABOUT</a>
-    <a class="tab active" href="game.html" data-i18n="nav.game">GAME</a>
-    <a class="tab" href="code.html" data-i18n="nav.code">CODE</a>
-  </nav>
-
-  <main class="wrap">
-    <h1 class="page-title"><span data-i18n="game.heading">GAME</span> <span class="pt-count" id="game-count" style="font-size:10px">[0]</span></h1>
-    <div class="grid" id="game-grid"></div>
-
-  </main>
-
-<script src="assets/js/transitions.js"></script>
-<script src="assets/js/i18n.js"></script>
-<script src="assets/js/sfx.js"></script>
-<script src="assets/js/bg-webgl.js"></script>
-<script src="data.js"></script>
-<script src="assets/js/cards.js"></script>
-<script>
-/* game cards */
-(function () {
-  'use strict';
-  const D = window.SITE_DATA;
-
-  function render() {
-    document.getElementById('game-grid').innerHTML = D.games.map(MMC_CARD).join('');
-    document.getElementById('game-count').textContent = '[' + D.games.length + ']';
-  }
-  render();
-  document.addEventListener('mmc:lang', render);
-})();
-</script>
-</body>
+<body><a href="index.html#game">Continue</a></body>
 </html>

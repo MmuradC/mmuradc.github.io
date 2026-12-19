@@ -107,12 +107,11 @@ window.SITE_DATA = {
     },
     {
       "name": "MiKuri",
-      "thumbnail": "",
+      "thumbnail": "(placeholder)",
       "description": "A Pokemon-inspired RPG developed as a university project. Features turn-based combat and creature collection.",
       "technologies": [
         "Java"
-      ],
-      "missing": "_assets/mikuri_preview.png"
+      ]
     },
     {
       "name": "Bumin: The Game",
@@ -185,15 +184,14 @@ window.SITE_DATA = {
     },
     {
       "name": "Tok-Stock Management",
-      "thumbnail": "",
+      "thumbnail": "(placeholder)",
       "description": "Industrial stock management system with Dockerized services (ZenCart, MariaDB, NGINX). Hybrid Linux support.",
       "technologies": [
         "PHP",
         "Docker",
         "MariaDB"
       ],
-      "link": "",
-      "missing": "_assets/tok_stock_preview.jpg"
+      "link": ""
     },
     {
       "name": "llama-cpp-integrations",

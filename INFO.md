@@ -116,7 +116,7 @@ Python, XGBoost, PyTorch
 **Name**
 Tok-Stock Management
 **Thumbnail**
-_assets/tok_stock_preview.jpg
+(placeholder)
 **Description**
 Industrial stock management system with Dockerized services (ZenCart, MariaDB, NGINX). Hybrid Linux support.
 **Technologies**
@@ -207,7 +207,7 @@ Strategy, Card Game
 **Name**
 MiKuri
 **Thumbnail**
-_assets/mikuri_preview.png
+(placeholder)
 **Description**
 A Pokemon-inspired RPG developed as a university project. Features turn-based combat and creature collection.
 **Technologies**
