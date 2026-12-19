@@ -31,8 +31,8 @@
       --teal:       #7fd1c6;
     }
     body::before { display: none; }          /* no CRT scanlines over the water */
-    html { scroll-padding-top: 76px; }
-    section[id] { scroll-margin-top: 76px; }
+    html { scroll-padding-top: 20px; }
+    section[id] { scroll-margin-top: 20px; }
 
     .wrap { position: relative; z-index: 1; }
     .inner { max-width: 1020px; margin: 0 auto; padding: 0 24px; }
@@ -81,8 +81,35 @@
     }
     .hero-nav a + a { margin-top: 12px; }
     .hero-nav a:hover { transform: translateX(6px); color: var(--pg-accent); text-decoration: none; }
-    .scroll-cue { margin-top: 22px; font-size: 15px; color: var(--pg-dim); animation: cue 2.4s ease-in-out infinite; }
-    @keyframes cue { 50% { transform: translateY(5px); opacity: .6; } }
+    .scroll-cue { position: relative; width: 1px; height: 54px; margin: 26px 0 0 3px; overflow: hidden; background: rgba(238,230,200,.14); }
+    .scroll-cue::after { content: ''; position: absolute; left: 0; top: 0; width: 1px; height: 20px; background: linear-gradient(transparent, var(--pg-accent)); animation: cue 2.2s ease-in-out infinite; }
+    @keyframes cue { from { transform: translateY(-20px); } to { transform: translateY(54px); } }
+
+    /* text drifts in one line at a time on load, and fades out as you scroll away */
+    .hero > *, .hero-nav > * { opacity: 0; animation: rise 1.3s ease-out forwards; }
+    .welcome { animation-delay: .5s !important; }
+    .welcome-sub { animation-delay: 1.3s !important; }
+    .hero-nav a:nth-child(1) { animation-delay: 2.1s !important; }
+    .hero-nav a:nth-child(2) { animation-delay: 2.4s !important; }
+    .hero-nav a:nth-child(3) { animation-delay: 2.7s !important; }
+    .scroll-cue { animation-delay: 3.1s !important; }
+    .hero-nav { opacity: 1 !important; animation: none !important; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .hero { transition: opacity .1s linear; }
+    @media (prefers-reduced-motion: reduce) { .hero > *, .hero-nav > * { opacity: 1; animation: none !important; } }
+
+    /* the language picker scrolls away with the hero instead of floating over the content */
+    .lang-float { position: absolute; }
+
+    /* back to the top: a quiet text link, shown once you leave the hero */
+    .to-top {
+      position: fixed; right: 22px; bottom: 18px; z-index: 100;
+      font-family: var(--font-pixel); font-size: 18px; color: var(--pg-text);
+      text-shadow: 0 2px 12px rgba(0,0,0,.8);
+      opacity: 0; pointer-events: none; transition: opacity .3s, color .15s;
+    }
+    .to-top.show { opacity: .85; pointer-events: auto; }
+    .to-top:hover { color: var(--pg-accent); text-decoration: none; }
 
     /* ── panes of dark glass ── */
     .sheet {
@@ -97,7 +124,7 @@
 
     /* ── about ── */
     .about-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; }
-    .profile { text-align: center; padding: 14px 14px 20px; position: sticky; top: 90px; }
+    .profile { text-align: center; padding: 14px 14px 20px; position: sticky; top: 30px; }
     .profile img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; image-rendering: auto; border-radius: 12px; }
     .profile figure { margin: 0; }
     .profile figcaption { margin-top: 8px; font-size: 15px; font-style: italic; color: var(--ink-faint); }
@@ -167,14 +194,7 @@
 <body>
   <canvas id="bgCanvas" aria-hidden="true"></canvas>
 
-  <nav class="site-nav">
-    <a class="brand" href="#top"><span>MMURADC</span></a>
-    <span class="spacer"></span>
-    <a class="tab active" href="#top" data-sec="top" data-i18n="nav.main">MAIN</a>
-    <a class="tab" href="#about" data-sec="about" data-i18n="nav.about">ABOUT</a>
-    <a class="tab" href="#game" data-sec="game" data-i18n="nav.game">GAME</a>
-    <a class="tab" href="#code" data-sec="code" data-i18n="nav.code">CODE</a>
-  </nav>
+  <a class="to-top" id="to-top" href="#top" data-i18n="nav.main">MAIN</a>
 
   <div class="wrap">
     <!-- ══ main ══ -->
@@ -185,7 +205,7 @@
         <a href="#about" data-i18n="index.nav.about">about me</a>
         <a href="#game" data-i18n="index.nav.game">game</a>
         <a href="#code" data-i18n="index.nav.code">code</a>
-        <div class="scroll-cue" aria-hidden="true">↓</div>
+        <div class="scroll-cue" aria-hidden="true"></div>
       </div>
     </header>
 
@@ -363,19 +383,15 @@ function md(src) {
     .filter(([, v]) => v && !/^\(placeholder.*\)$/.test(v))
     .map(([k, v]) => `<a href="${mail(v)}" target="_blank" rel="noopener">${k}</a>`).join('');
 
-  /* ── highlight the nav tab of the section in view ── */
-  const tabs = [...document.querySelectorAll('.site-nav .tab')];
-  const secs = ['top', 'about', 'game', 'code'].map(id => document.getElementById(id));
-  function spy() {
-    const y = scrollY + innerHeight * 0.35;
-    let cur = 'top';
-    for (const s of secs) if (s.offsetTop <= y) cur = s.id;
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = 'code';
-    tabs.forEach(t => t.classList.toggle('active', t.dataset.sec === cur));
+  /* ── hero fades out as you scroll away; back-to-top appears ── */
+  const hero = document.getElementById('top'), toTop = document.getElementById('to-top');
+  function onScroll() {
+    const k = Math.min(1, scrollY / (innerHeight * 0.7));
+    hero.style.opacity = String(1 - k);
+    toTop.classList.toggle('show', scrollY > innerHeight * 0.6);
   }
-  addEventListener('scroll', spy, { passive: true });
-  addEventListener('resize', spy);
-  spy();
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
 })();
 </script>
 </body>
